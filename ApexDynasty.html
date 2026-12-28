@@ -1,0 +1,1789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>APEX DYNASTY — FIA Vantage Championship</title>
+  <meta name="description" content="Build a motorsport dynasty. Design your livery, sign drivers, develop the car, and chase a world championship across seasons." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <style>
+    html, body { margin: 0; padding: 0; background: #04050a; }
+    #root { min-height: 100vh; }
+    #boot {
+      color: #8b93a7; font-family: system-ui, -apple-system, sans-serif;
+      display: grid; place-items: center; min-height: 100vh;
+      letter-spacing: 0.22em; text-transform: uppercase; font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"><div id="boot">Loading Apex Dynasty…</div></div>
+
+  <script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+  <!-- Recharts UMD -->
+  <script src="https://unpkg.com/recharts@2.12.7/umd/Recharts.js"></script>
+  <script>
+    // Normalize Recharts global (UMD may attach as Recharts or window.Recharts)
+    if (typeof window.Recharts === 'undefined') {
+      if (typeof Recharts !== 'undefined') window.Recharts = Recharts;
+    }
+  </script>
+  <script>
+var ApexModule = (() => {
+  var __defProp = Object.defineProperty;
+  var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+  var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __hasOwnProp = Object.prototype.hasOwnProperty;
+  var __export = (target, all) => {
+    for (var name in all)
+      __defProp(target, name, { get: all[name], enumerable: true });
+  };
+  var __copyProps = (to, from, except, desc) => {
+    if (from && typeof from === "object" || typeof from === "function") {
+      for (let key of __getOwnPropNames(from))
+        if (!__hasOwnProp.call(to, key) && key !== except)
+          __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+    }
+    return to;
+  };
+  var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+
+  // ApexDynasty.tsx
+  var ApexDynasty_exports = {};
+  __export(ApexDynasty_exports, {
+    default: () => ApexDynasty_default
+  });
+  var SAVE_KEY = "apex-dynasty-career-v1";
+  var SAVE_VERSION = 4;
+  var DIFFICULTIES = [
+    {
+      key: "rookie",
+      name: "Rookie",
+      budget: 125,
+      startLevel: 9,
+      rivalBoost: 0,
+      blurb: "Generous backing, settled rivals.",
+      detail: "$125M budget \xB7 car starts at level 9 \xB7 rivals as rated"
+    },
+    {
+      key: "pro",
+      name: "Pro",
+      budget: 92,
+      startLevel: 8,
+      rivalBoost: 0.04,
+      blurb: "The intended challenge.",
+      detail: "$92M budget \xB7 car starts at level 8 \xB7 rivals 4% stronger"
+    },
+    {
+      key: "legend",
+      name: "Legend",
+      budget: 68,
+      startLevel: 7,
+      rivalBoost: 0.09,
+      blurb: "Nothing handed to you.",
+      detail: "$68M budget \xB7 car starts at level 7 \xB7 rivals 9% stronger"
+    }
+  ];
+  var PART_DEFS = [
+    { key: "engine", name: "Power Unit", weight: 0.18, blurb: "Straight-line speed and drive out of slow corners." },
+    { key: "aero", name: "Aerodynamics", weight: 0.22, blurb: "Downforce and balance through fast corners." },
+    { key: "chassis", name: "Chassis", weight: 0.15, blurb: "Mechanical grip and how the car takes a set-up." },
+    { key: "suspension", name: "Suspension", weight: 0.1, blurb: "Kerb riding, ride height and tyre life." },
+    { key: "cooling", name: "Cooling", weight: 0.07, blurb: "Keeps the package alive in the heat." },
+    { key: "gearbox", name: "Gearbox", weight: 0.1, blurb: "Shift speed and traction out of the hairpins." },
+    { key: "brakes", name: "Brakes", weight: 0.08, blurb: "Late braking and stability into the chicane." },
+    { key: "reliability", name: "Reliability", weight: 0.1, blurb: "Fewer retirements when the points are on the table." }
+  ];
+  var PATTERNS = [
+    { key: "solid", name: "Solid" },
+    { key: "stripes", name: "Stripes" },
+    { key: "chevron", name: "Chevron" },
+    { key: "gradient", name: "Gradient" },
+    { key: "carbon", name: "Carbon Split" }
+  ];
+  var LOGOS = [
+    { key: "shield", name: "Shield" },
+    { key: "hex", name: "Hexagon" },
+    { key: "circle", name: "Circle" },
+    { key: "diamond", name: "Diamond" },
+    { key: "bolt", name: "Bolt" }
+  ];
+  var NUMBER_FONTS = [
+    { key: "orbitron", name: "Orbitron", stack: "Orbitron, sans-serif" },
+    { key: "rajdhani", name: "Rajdhani", stack: "Rajdhani, sans-serif" },
+    { key: "inter", name: "Inter", stack: "Inter, sans-serif" },
+    { key: "mono", name: "Mono", stack: "'Courier New', monospace" }
+  ];
+  var COUNTRIES = [
+    { code: "GBR", name: "United Kingdom" },
+    { code: "ITA", name: "Italy" },
+    { code: "FRA", name: "France" },
+    { code: "GER", name: "Germany" },
+    { code: "ESP", name: "Spain" },
+    { code: "NED", name: "Netherlands" },
+    { code: "BEL", name: "Belgium" },
+    { code: "AUT", name: "Austria" },
+    { code: "SUI", name: "Switzerland" },
+    { code: "USA", name: "United States" },
+    { code: "CAN", name: "Canada" },
+    { code: "BRA", name: "Brazil" },
+    { code: "JPN", name: "Japan" },
+    { code: "AUS", name: "Australia" },
+    { code: "UAE", name: "United Arab Emirates" },
+    { code: "SGP", name: "Singapore" },
+    { code: "ZAF", name: "South Africa" },
+    { code: "MEX", name: "Mexico" }
+  ];
+  var RIVAL_TEAMS = [
+    { id: "vantis", name: "Vantis Racing", code: "VAN", primary: "#00E5C8", secondary: "#0B2A2E", perf: 92 },
+    { id: "obsidian", name: "Obsidian Dynamics", code: "OBS", primary: "#A855F7", secondary: "#12061F", perf: 89 },
+    { id: "helios", name: "Helios GP", code: "HEL", primary: "#FFC857", secondary: "#1A1206", perf: 86 },
+    { id: "nova", name: "Nova Corse", code: "NVC", primary: "#FF3B5C", secondary: "#1A0509", perf: 84 },
+    { id: "aureon", name: "Aureon Motorsport", code: "AUR", primary: "#3B82F6", secondary: "#0B1424", perf: 82 },
+    { id: "kestrel", name: "Kestrel Racing", code: "KES", primary: "#FF7A1A", secondary: "#14213D", perf: 80 },
+    { id: "zenith", name: "Zenith Works", code: "ZEN", primary: "#22C55E", secondary: "#0A1A10", perf: 78 },
+    { id: "vulcan", name: "Vulcan Union", code: "VUL", primary: "#E11D48", secondary: "#1E1E24", perf: 76 },
+    { id: "tesseract", name: "Tesseract Racing", code: "TES", primary: "#67E8F9", secondary: "#0E1B22", perf: 74 }
+  ];
+  var CIRCUITS = [
+    { id: "auro", name: "Aurora Bay", country: "AUS", laps: 58, length: 5.24, kind: "Night street-permanent", overtaking: 60, rain: 0.15, baseLap: 78.5 },
+    { id: "monv", name: "Monteverde", country: "MCV", laps: 78, length: 3.34, kind: "Street", overtaking: 32, rain: 0.2, baseLap: 71.2 },
+    { id: "kesv", name: "Kestrel Valley", country: "GBR", laps: 66, length: 4.42, kind: "Permanent", overtaking: 68, rain: 0.26, baseLap: 74.8 },
+    { id: "nrd", name: "Nordhavn Ring", country: "NOR", laps: 64, length: 4.28, kind: "Coastal", overtaking: 55, rain: 0.3, baseLap: 76 },
+    { id: "sol", name: "Solaris International", country: "ESP", laps: 56, length: 5.62, kind: "Permanent", overtaking: 72, rain: 0.1, baseLap: 92.4 },
+    { id: "csd", name: "Crimson Sands", country: "UAE", laps: 57, length: 5.44, kind: "Desert night", overtaking: 58, rain: 0.04, baseLap: 86.6 },
+    { id: "vrh", name: "Vertigo Heights", country: "AUT", laps: 61, length: 4.61, kind: "Mountain", overtaking: 50, rain: 0.22, baseLap: 79.3 },
+    { id: "paz", name: "Port Azzurro", country: "ITA", laps: 73, length: 3.62, kind: "Street", overtaking: 36, rain: 0.18, baseLap: 72.4 },
+    { id: "irp", name: "Ironclad Park", country: "GER", laps: 59, length: 5.05, kind: "Permanent", overtaking: 64, rain: 0.28, baseLap: 83.1 },
+    { id: "skr", name: "Sakura Speedway", country: "JPN", laps: 53, length: 5.81, kind: "Speedway", overtaking: 70, rain: 0.35, baseLap: 90.2 },
+    { id: "ttf", name: "Titan Falls", country: "USA", laps: 60, length: 4.95, kind: "Mountain", overtaking: 48, rain: 0.12, baseLap: 81.7 },
+    { id: "mer", name: "Meridian Circuit", country: "BRA", laps: 65, length: 4.35, kind: "Permanent", overtaking: 66, rain: 0.16, baseLap: 75.9 },
+    { id: "frp", name: "Frostpoint", country: "CAN", laps: 62, length: 4.72, kind: "Northern", overtaking: 44, rain: 0.42, baseLap: 80.4 },
+    { id: "emc", name: "Emerald Crown", country: "ZAF", laps: 58, length: 5.15, kind: "Permanent", overtaking: 62, rain: 0.24, baseLap: 84.8 }
+  ];
+  var DRIVER_SEED = [
+    { name: "Rafael Quintana", code: "QUI", nat: "ESP", age: 29, number: "14", pace: 93, consistency: 88, overtaking: 86, wet: 82, tyres: 89, experience: 84, potential: 93, salary: 17.5, contract: 2 },
+    { name: "Kenji Nakamura", code: "NAK", nat: "JPN", age: 31, number: "7", pace: 90, consistency: 92, overtaking: 78, wet: 88, tyres: 91, experience: 90, potential: 90, salary: 15, contract: 2 },
+    { name: "Mateo Silveira", code: "SIL", nat: "BRA", age: 26, number: "11", pace: 91, consistency: 82, overtaking: 92, wet: 86, tyres: 83, experience: 66, potential: 95, salary: 13.5, contract: 3 },
+    { name: "Elias Brandt", code: "BRA", nat: "GER", age: 33, number: "3", pace: 87, consistency: 94, overtaking: 74, wet: 85, tyres: 93, experience: 95, potential: 87, salary: 11, contract: 1 },
+    { name: "Theo Marchand", code: "MAR", nat: "FRA", age: 24, number: "22", pace: 89, consistency: 79, overtaking: 88, wet: 80, tyres: 80, experience: 55, potential: 96, salary: 9.5, contract: 3 },
+    { name: "Soren Halvorsen", code: "HAL", nat: "NOR", age: 28, number: "9", pace: 86, consistency: 90, overtaking: 80, wet: 92, tyres: 88, experience: 74, potential: 89, salary: 10, contract: 2 },
+    { name: "Lucas Ashford", code: "ASH", nat: "GBR", age: 35, number: "5", pace: 82, consistency: 95, overtaking: 70, wet: 84, tyres: 95, experience: 99, potential: 82, salary: 7.5, contract: 1 },
+    { name: "Nico van Dijk", code: "VDJ", nat: "NED", age: 22, number: "31", pace: 88, consistency: 74, overtaking: 85, wet: 76, tyres: 72, experience: 40, potential: 97, salary: 5.5, contract: 3 },
+    { name: "Alessandro Riva", code: "RIV", nat: "ITA", age: 30, number: "16", pace: 84, consistency: 86, overtaking: 82, wet: 79, tyres: 86, experience: 80, potential: 85, salary: 8, contract: 2 },
+    { name: "Callum Reid", code: "REI", nat: "AUS", age: 27, number: "44", pace: 85, consistency: 81, overtaking: 84, wet: 83, tyres: 81, experience: 68, potential: 90, salary: 7, contract: 2 },
+    { name: "Dmitri Volkov", code: "VOL", nat: "KAZ", age: 32, number: "8", pace: 80, consistency: 88, overtaking: 76, wet: 74, tyres: 90, experience: 88, potential: 80, salary: 5, contract: 1 },
+    { name: "Miguel Ortega", code: "ORT", nat: "MEX", age: 25, number: "27", pace: 83, consistency: 77, overtaking: 87, wet: 81, tyres: 76, experience: 58, potential: 92, salary: 5.5, contract: 2 },
+    { name: "Jae-won Park", code: "PAR", nat: "KOR", age: 29, number: "18", pace: 81, consistency: 85, overtaking: 79, wet: 86, tyres: 84, experience: 72, potential: 84, salary: 4.5, contract: 2 },
+    { name: "Andre Ferreira", code: "FER", nat: "POR", age: 34, number: "2", pace: 78, consistency: 90, overtaking: 72, wet: 80, tyres: 92, experience: 93, potential: 78, salary: 3.5, contract: 1 },
+    { name: "Finn O'Rourke", code: "ORO", nat: "IRL", age: 23, number: "24", pace: 82, consistency: 72, overtaking: 83, wet: 78, tyres: 70, experience: 38, potential: 94, salary: 3, contract: 3 },
+    { name: "Yusuf Demir", code: "DEM", nat: "TUR", age: 31, number: "21", pace: 79, consistency: 83, overtaking: 77, wet: 72, tyres: 85, experience: 82, potential: 79, salary: 3.2, contract: 1 },
+    { name: "Piotr Zielinski", code: "ZIE", nat: "POL", age: 26, number: "12", pace: 80, consistency: 80, overtaking: 78, wet: 75, tyres: 79, experience: 60, potential: 86, salary: 2.8, contract: 2 },
+    { name: "Diego Salazar", code: "SAL", nat: "ARG", age: 21, number: "36", pace: 84, consistency: 68, overtaking: 86, wet: 74, tyres: 68, experience: 30, potential: 96, salary: 2.2, contract: 3 },
+    { name: "Arjun Mehta", code: "MEH", nat: "IND", age: 19, number: "41", pace: 79, consistency: 70, overtaking: 80, wet: 72, tyres: 66, experience: 18, potential: 97, salary: 0.9, contract: 3, academy: true },
+    { name: "Tessa Lindqvist", code: "LIN", nat: "SWE", age: 18, number: "47", pace: 81, consistency: 66, overtaking: 78, wet: 80, tyres: 64, experience: 15, potential: 98, salary: 0.8, contract: 3, academy: true }
+  ];
+  var SPONSOR_POOL = [
+    { id: "quantum", name: "Quantum Leasing", sector: "Mobility", perRace: 1.2, signing: 2, reputation: 5, objective: "Finish the race with both cars" },
+    { id: "ionix", name: "Ionix Wearables", sector: "Technology", perRace: 1, signing: 1.5, reputation: 8, objective: "Score a point" },
+    { id: "novadrive", name: "NovaDrive Energy", sector: "Beverage", perRace: 1.8, signing: 4, reputation: 22, objective: "Finish inside the top ten" },
+    { id: "strato", name: "Strato Capital", sector: "Finance", perRace: 2, signing: 5, reputation: 34, objective: "Points with both cars" },
+    { id: "helix", name: "Helix Aerospace", sector: "Aerospace", perRace: 2.4, signing: 6, reputation: 45, objective: "Finish inside the top five" },
+    { id: "terracore", name: "TerraCore Fuels", sector: "Energy", perRace: 2.6, signing: 7, reputation: 52, objective: "Finish inside the top five" },
+    { id: "cobalt", name: "Cobalt Systems", sector: "Engineering", perRace: 3, signing: 9, reputation: 62, objective: "Take a podium" },
+    { id: "vortex", name: "Vortex Aero Labs", sector: "Aerodynamics", perRace: 3.4, signing: 12, reputation: 72, objective: "Win a race" }
+  ];
+  var NAV = [
+    { key: "dash", label: "Dashboard", icon: "grid" },
+    { key: "car", label: "Car & R&D", icon: "wrench" },
+    { key: "squad", label: "Squad", icon: "helmet" },
+    { key: "race", label: "Race Weekend", icon: "flag" },
+    { key: "standings", label: "Standings", icon: "podium" },
+    { key: "finance", label: "Finances", icon: "coin" },
+    { key: "dynasty", label: "Dynasty", icon: "trophy" },
+    { key: "settings", label: "Settings", icon: "cog" }
+  ];
+  var clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
+  var gauss = () => (Math.random() + Math.random() + Math.random() + Math.random() - 2) * 0.85;
+  var pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  var round2 = (n) => Math.round(n * 100) / 100;
+  var money = (m) => {
+    const neg = m < 0;
+    const abs = Math.abs(m);
+    const body = abs >= 1e3 ? (abs / 1e3).toFixed(2) + "B" : abs.toFixed(1) + "M";
+    return (neg ? "-$" : "$") + body;
+  };
+  var fmtLap = (s) => {
+    if (!isFinite(s) || s <= 0) return "--:--.---";
+    const m = Math.floor(s / 60);
+    const rest = s - m * 60;
+    return m + ":" + (rest < 10 ? "0" : "") + rest.toFixed(3);
+  };
+  var fmtGap = (s) => {
+    if (s <= 5e-4) return "\u2014";
+    if (s < 60) return "+" + s.toFixed(3) + "s";
+    const m = Math.floor(s / 60);
+    const rest = s - m * 60;
+    return "+" + m + ":" + (rest < 10 ? "0" : "") + rest.toFixed(3);
+  };
+  var circuitById = (id) => CIRCUITS.find((c) => c.id === id) || CIRCUITS[0];
+  var driverOverall = (d) => Math.round(
+    d.pace * 0.3 + d.consistency * 0.18 + d.overtaking * 0.14 + d.wet * 0.1 + d.tyres * 0.12 + d.experience * 0.1 + d.potential * 0.06
+  );
+  var racePace = (d) => d.pace * 0.46 + d.consistency * 0.16 + d.overtaking * 0.12 + d.tyres * 0.14 + d.wet * 0.06 + d.experience * 0.06;
+  var carRating = (p) => Math.round(PART_DEFS.reduce((sum, def) => sum + p[def.key] * def.weight, 0) * 10);
+  var partCost = (level) => Math.round((1.6 + level * 1.45) * 10) / 10;
+  var dnfRisk = (p) => round2(Math.max(0.8, 6.5 - p.reliability * 0.6));
+  var teamNameOf = (g, teamId) => teamId === "player" ? g.team.name : RIVAL_TEAMS.find((r) => r.id === teamId)?.name || "Independent";
+  var teamColorOf = (g, teamId) => teamId === "player" ? g.team.primary : RIVAL_TEAMS.find((r) => r.id === teamId)?.primary || "#8b93a7";
+  var playerDrivers = (g) => g.drivers.filter((d) => d.teamId === "player");
+  var nextCircuit = (g) => circuitById(g.calendar[Math.min(g.round, g.calendar.length - 1)].circuitId);
+  var pointsFor = (pos) => [25, 18, 15, 12, 10, 8, 6, 4, 2, 1][pos - 1] || 0;
+  var sortedDrivers = (g) => [...g.driverStandings].sort((a, b) => b.points - a.points || b.wins - a.wins || a.name.localeCompare(b.name));
+  var sortedTeams = (g) => [...g.teamStandings].sort((a, b) => b.points - a.points || b.wins - a.wins || a.name.localeCompare(b.name));
+  var addNews = (g, title, body, tone) => {
+    g.news.unshift({ id: "n" + Date.now() + Math.random().toString(36).slice(2, 6), ts: Date.now(), season: g.season, round: g.round + 1, title, body, tone });
+    if (g.news.length > 40) g.news.length = 40;
+  };
+  var COMPOUNDS = {
+    soft: { name: "Soft", pace: -0.35, wear: 1 },
+    medium: { name: "Medium", pace: 0, wear: 0.66 },
+    hard: { name: "Hard", pace: 0.35, wear: 0.45 }
+  };
+  var strategyFor = (g, driverId) => g.strategy[driverId] || { compound: "medium", stops: 1 };
+  var createNewGame = (team, difficulty) => {
+    const diff = DIFFICULTIES.find((d) => d.key === difficulty) || DIFFICULTIES[1];
+    const parts = {
+      engine: diff.startLevel,
+      aero: diff.startLevel,
+      chassis: diff.startLevel,
+      suspension: diff.startLevel,
+      cooling: diff.startLevel,
+      gearbox: diff.startLevel,
+      brakes: diff.startLevel,
+      reliability: diff.startLevel
+    };
+    const drivers = DRIVER_SEED.map((s, i) => ({
+      ...s,
+      id: "drv" + (i + 1),
+      morale: s.academy ? 82 : 72,
+      academy: !!s.academy,
+      teamId: null
+    }));
+    const rivals = RIVAL_TEAMS.map((r) => ({ ...r, perf: Math.round(r.perf * (1 + diff.rivalBoost)) }));
+    const calendar = CIRCUITS.map((c, i) => ({
+      round: i + 1,
+      circuitId: c.id,
+      date: new Date(Date.now() + (i + 1) * 7 * 864e5).toISOString()
+    }));
+    const g = {
+      createdAt: Date.now(),
+      team,
+      difficulty,
+      budget: diff.budget,
+      startBudget: diff.budget,
+      reputation: 18,
+      season: 1,
+      round: 0,
+      parts,
+      drivers,
+      rivals,
+      calendar,
+      driverStandings: drivers.map((d) => ({ id: d.id, name: d.name, code: d.code, teamId: "", points: 0, wins: 0, podiums: 0 })),
+      teamStandings: [
+        { id: "player", name: team.name, code: team.code, teamId: "player", points: 0, wins: 0, podiums: 0 },
+        ...rivals.map((r) => ({ id: r.id, name: r.name, code: r.code, teamId: r.id, points: 0, wins: 0, podiums: 0 }))
+      ],
+      news: [],
+      sponsors: [],
+      sponsorOffers: SPONSOR_POOL.map((s) => ({ ...s })),
+      results: [],
+      history: [],
+      lastRace: null,
+      ledger: { prize: 0, sponsor: 0, salaries: 0, rnd: 0 },
+      seasonComplete: false,
+      strategy: {}
+    };
+    addNews(
+      g,
+      team.name + " granted an entry",
+      "The FIA Vantage Championship grid expands to ten teams. " + team.name + " arrives with a " + money(diff.budget) + " budget and a point to prove.",
+      "info"
+    );
+    addNews(g, "Driver market open", "Twenty drivers are out of contract and every seat on the grid is up for grabs. Sign two before the first round.", "accent");
+    return g;
+  };
+  var signLineup = (g, ids) => {
+    if (ids.length !== 2) return "Choose exactly two drivers to lead the team.";
+    const chosen = ids.map((id) => g.drivers.find((d) => d.id === id)).filter(Boolean);
+    if (chosen.length !== 2) return "One of those drivers is no longer available.";
+    const totalSalary = round2(chosen.reduce((s, d) => s + d.salary, 0));
+    if (totalSalary > g.budget) return "Those two salaries come to " + money(totalSalary) + ". Trim " + money(totalSalary - g.budget) + " from your lineup.";
+    chosen.forEach((d) => {
+      d.teamId = "player";
+      d.morale = clamp(d.morale + 4, 20, 100);
+    });
+    g.budget = round2(g.budget - totalSalary);
+    g.ledger.salaries = round2(g.ledger.salaries + totalSalary);
+    const rest = g.drivers.filter((d) => !chosen.find((c) => c.id === d.id));
+    rest.sort((a, b) => driverOverall(b) - driverOverall(a));
+    const rivalsByStrength = [...g.rivals].sort((a, b) => b.perf - a.perf);
+    rivalsByStrength.forEach((r, i) => {
+      const pair = rest.slice(i * 2, i * 2 + 2);
+      pair.forEach((d) => {
+        d.teamId = r.id;
+        d.morale = 70 + Math.round(Math.random() * 12);
+      });
+    });
+    g.driverStandings.forEach((row) => {
+      const d = g.drivers.find((x) => x.id === row.id);
+      if (d) row.teamId = d.teamId || "";
+    });
+    addNews(
+      g,
+      "Lineup confirmed",
+      chosen[0].name + " and " + chosen[1].name + " will race for " + g.team.name + " this season, at a combined " + money(totalSalary) + " per season.",
+      "good"
+    );
+    addNews(g, "Rivals fill their seats", "The other nine teams have completed their lineups. Testing begins in seven days.", "info");
+    return null;
+  };
+  var qualiLap = (car, d, track) => {
+    const carDelta = (100 - car) * 0.042;
+    const drv = d.pace * 0.72 + d.consistency * 0.16 + d.experience * 0.12;
+    const drvDelta = (100 - drv) * 0.05;
+    const noise = gauss() * Math.max(0.08, 0.42 - d.consistency / 400);
+    return track.baseLap + carDelta + drvDelta + noise;
+  };
+  var runQualifying = (g) => {
+    const track = nextCircuit(g);
+    const car = carRating(g.parts);
+    const rows = g.drivers.filter((d) => d.teamId).map((d) => {
+      const teamCar = d.teamId === "player" ? car : g.rivals.find((r) => r.id === d.teamId)?.perf || 60;
+      const best = Math.min(qualiLap(teamCar, d, track), qualiLap(teamCar, d, track));
+      return { driverId: d.id, name: d.name, code: d.code, teamId: d.teamId, time: best };
+    });
+    rows.sort((a, b) => a.time - b.time);
+    return rows;
+  };
+  var runRace = (g, quali) => {
+    const track = nextCircuit(g);
+    const laps = track.laps;
+    const car = carRating(g.parts);
+    const wet = Math.random() < track.rain;
+    const weather = wet ? "Wet" : Math.random() < 0.14 ? "Mixed" : "Dry";
+    const runners = g.drivers.filter((d) => d.teamId).map((d) => {
+      const isPlayer = d.teamId === "player";
+      const strat = isPlayer ? strategyFor(g, d.id) : { compound: pick(["soft", "medium", "hard"]), stops: Math.random() < 0.45 ? 2 : 1 };
+      const risk = isPlayer ? dnfRisk(g.parts) : 2.6;
+      const willFail = Math.random() * 100 < risk;
+      return {
+        d,
+        teamId: d.teamId,
+        car: isPlayer ? car : g.rivals.find((r) => r.id === d.teamId)?.perf || 60,
+        compound: strat.compound,
+        stops: strat.stops,
+        total: 0,
+        lapsDone: 0,
+        best: 9999,
+        alive: !willFail,
+        dnfLap: willFail ? 2 + Math.floor(Math.random() * Math.max(3, laps - 6)) : -1,
+        dnfReason: pick(["Power unit failure", "Gearbox failure", "Hydraulics", "Brake failure", "Suspension damage", "Overheating"]),
+        positions: []
+      };
+    });
+    const stints = (stops) => {
+      const count = stops + 1;
+      const base = Math.floor(laps / count);
+      const plan = [];
+      for (let i2 = 0; i2 < count; i2++) plan.push(base);
+      let extra = laps - base * count;
+      let i = 0;
+      while (extra > 0) {
+        plan[i % count] += 1;
+        extra -= 1;
+        i += 1;
+      }
+      return plan;
+    };
+    runners.forEach((r) => {
+      r.positions = [];
+      r.plan = stints(r.stops);
+      r.stintIndex = 0;
+      r.stintStart = 1;
+      r.nextStop = r.plan[0];
+    });
+    for (let lap = 1; lap <= laps; lap++) {
+      for (const r of runners) {
+        if (!r.alive) continue;
+        if (lap === r.dnfLap) {
+          r.alive = false;
+          continue;
+        }
+        const stintIdx = r.stintIndex;
+        const stintStart = r.stintStart;
+        const lapInStint = Math.max(1, lap - stintStart + 1);
+        const comp = COMPOUNDS[r.compound] || COMPOUNDS.medium;
+        const base = track.baseLap + (100 - r.car) * 0.042 + (100 - racePace(r.d)) * 0.05;
+        const tyreWear = comp.wear * Math.pow(lapInStint, 1.32) * 0.03;
+        const wetPenalty = wet ? (100 - r.d.wet) * 0.032 + (r.d.tyres < 75 ? 0.5 : 0) : 0;
+        const noise = gauss() * Math.max(0.06, 0.5 - r.d.consistency / 240);
+        let t = base + comp.pace + tyreWear + wetPenalty + noise;
+        if (lap === 1) t += gauss() * 0.4 + (100 - r.d.experience) * 4e-3;
+        if (lapInStint === 1 && stintIdx > 0) t += 21.4 + Math.random() * 2.2;
+        r.total += t;
+        r.lapsDone = lap;
+        if (t < r.best) r.best = t;
+        if (lapInStint >= r.plan[stintIdx] && stintIdx < r.plan.length - 1) {
+          r.stintIndex = stintIdx + 1;
+          r.stintStart = lap + 1;
+        }
+      }
+      const running = runners.filter((r) => r.alive).sort((a, b) => a.total - b.total);
+      running.forEach((r, i) => r.positions.push(i + 1));
+      runners.filter((r) => !r.alive).forEach((r) => r.positions.push(runners.length));
+    }
+    const finishers = runners.filter((r) => r.alive).sort((a, b) => a.total - b.total);
+    const retired = runners.filter((r) => !r.alive).sort((a, b) => b.lapsDone - a.lapsDone);
+    const ordered = [...finishers, ...retired];
+    const winner = finishers[0];
+    const fastest = runners.filter((r) => r.best < 9999).sort((a, b) => a.best - b.best)[0];
+    const fastestId = fastest ? fastest.d.id : "";
+    const rows = ordered.map((r, i) => {
+      const pos = i + 1;
+      const finished = r.alive;
+      let pts = finished ? pointsFor(pos) : 0;
+      if (finished && r.d.id === fastestId && pos <= 10) pts += 1;
+      const gap = !winner ? 0 : r.total - winner.total;
+      return {
+        driverId: r.d.id,
+        name: r.d.name,
+        code: r.d.code,
+        teamId: r.teamId,
+        pos,
+        status: finished ? pos === 1 ? "Winner" : "Finished" : r.dnfReason,
+        points: pts,
+        gap: pos === 1 ? "\u2014" : finished ? fmtGap(gap) : "DNF (L" + r.lapsDone + ")",
+        bestLap: r.best < 9999 ? r.best : 0
+      };
+    });
+    const playerRows = rows.filter((r) => r.teamId === "player");
+    const playerPoints = playerRows.reduce((s, r) => s + r.points, 0);
+    const prize = round2(1.2 + playerPoints * 0.22);
+    const sponsorBonus = round2(
+      g.sponsors.reduce((sum, sp) => {
+        const bestPos = playerRows.length ? Math.min(...playerRows.map((r) => r.pos)) : 99;
+        const bothPoints = playerRows.length === 2 && playerRows.every((r) => r.points > 0);
+        const met = sp.objective === "Score a point" && playerPoints > 0 || sp.objective === "Finish the race with both cars" && playerRows.length === 2 && playerRows.every((r) => r.status === "Finished" || r.status === "Winner") || sp.objective === "Finish inside the top ten" && bestPos <= 10 || sp.objective === "Points with both cars" && bothPoints || sp.objective === "Finish inside the top five" && bestPos <= 5 || sp.objective === "Take a podium" && bestPos <= 3 || sp.objective === "Win a race" && bestPos === 1;
+        return sum + (met ? round2(sp.perRace * 1.5) : 0);
+      }, 0)
+    );
+    const highlights = [];
+    if (quali.length) highlights.push("Pole position: " + quali[0].name + " \u2014 " + fmtLap(quali[0].time));
+    if (winner) highlights.push("Race winner: " + winner.d.name + " for " + teamNameOf(g, winner.teamId) + " after " + laps + " laps.");
+    if (fastest) highlights.push("Fastest lap: " + fastest.d.name + " \u2014 " + fmtLap(fastest.best));
+    retired.forEach((r) => highlights.push(r.d.name + " retired on lap " + r.lapsDone + " \u2014 " + r.dnfReason + "."));
+    const movers = rows.filter((r) => r.status === "Finished" || r.status === "Winner").map((r) => {
+      const grid = quali.findIndex((q) => q.driverId === r.driverId) + 1;
+      return { name: r.name, gain: grid - r.pos, from: grid, to: r.pos };
+    }).filter((m) => m.from > 0 && m.gain > 2).sort((a, b) => b.gain - a.gain);
+    if (movers[0]) highlights.push("Drive of the day: " + movers[0].name + " from P" + movers[0].from + " to P" + movers[0].to + ".");
+    if (weather === "Wet") highlights.push("The race ran in changing, wet conditions \u2014 car control decided the afternoon.");
+    const series = [];
+    const addSeries = (r, label) => {
+      if (!r) return;
+      series.push({ key: "s" + series.length, label, driverId: r.d.id });
+    };
+    addSeries(winner, "Winner");
+    const p1 = runners.find((r) => r.teamId === "player" && r.d.id === playerRows[0]?.driverId);
+    addSeries(p1, playerRows[0]?.name || "Car 1");
+    const p2 = runners.find((r) => r.teamId === "player" && r.d.id === playerRows[1]?.driverId);
+    addSeries(p2, playerRows[1]?.name || "Car 2");
+    const lapData = [];
+    for (let lap = 1; lap <= laps; lap++) {
+      const point = { lap };
+      series.forEach((s) => {
+        const r = runners.find((x) => x.d.id === s.driverId);
+        point[s.key] = r && r.positions[lap - 1] ? r.positions[lap - 1] : runners.length;
+      });
+      lapData.push(point);
+    }
+    return {
+      season: g.season,
+      round: g.round + 1,
+      circuitId: track.id,
+      circuitName: track.name,
+      weather,
+      rows,
+      quali,
+      highlights,
+      fastestLapDriverId: fastestId,
+      playerPoints,
+      prize,
+      sponsorBonus,
+      lapSeries: series,
+      lapData
+    };
+  };
+  var applyRaceResult = (g, res) => {
+    res.rows.forEach((row) => {
+      const ds = g.driverStandings.find((s) => s.id === row.driverId);
+      if (ds) {
+        ds.points += row.points;
+        ds.teamId = row.teamId;
+        if (row.pos === 1) ds.wins += 1;
+        if (row.pos <= 3 && (row.status === "Finished" || row.status === "Winner")) ds.podiums += 1;
+      }
+      const ts = g.teamStandings.find((s) => s.id === row.teamId);
+      if (ts) {
+        ts.points += row.points;
+        if (row.pos === 1) ts.wins += 1;
+        if (row.pos <= 3 && (row.status === "Finished" || row.status === "Winner")) ts.podiums += 1;
+      }
+    });
+    g.budget = round2(g.budget + res.prize + res.sponsorBonus);
+    g.ledger.prize = round2(g.ledger.prize + res.prize);
+    g.ledger.sponsor = round2(g.ledger.sponsor + res.sponsorBonus);
+    const players = res.rows.filter((r) => r.teamId === "player");
+    players.forEach((row) => {
+      const d = g.drivers.find((x) => x.id === row.driverId);
+      if (!d) return;
+      if (row.status !== "Finished" && row.status !== "Winner") d.morale = clamp(d.morale - 7, 20, 100);
+      else if (row.pos === 1) d.morale = clamp(d.morale + 8, 20, 100);
+      else if (row.pos <= 3) d.morale = clamp(d.morale + 5, 20, 100);
+      else if (row.points > 0) d.morale = clamp(d.morale + 2, 20, 100);
+      else d.morale = clamp(d.morale - 2, 20, 100);
+    });
+    if (players.length) {
+      const best = Math.min(...players.map((p) => p.pos));
+      g.reputation = clamp(g.reputation + (best === 1 ? 6 : best <= 3 ? 3 : best <= 10 ? 1 : -1), 0, 100);
+      const lead = players.find((p) => p.pos === best);
+      addNews(
+        g,
+        "Round " + res.round + " \u2014 " + res.circuitName,
+        lead ? lead.name + " brought the car home P" + best + " in " + res.weather.toLowerCase() + " conditions. " + (res.playerPoints > 0 ? "+" + res.playerPoints + " points" : "No points") + " and " + money(res.prize) + " in prize money." : "A difficult afternoon for the team.",
+        best <= 3 ? "good" : best <= 10 ? "info" : "warn"
+      );
+    }
+    if (res.sponsorBonus > 0) addNews(g, "Sponsor bonuses paid", "Commercial partners paid " + money(res.sponsorBonus) + " in performance bonuses after " + res.circuitName + ".", "good");
+    g.results.push(res);
+    g.lastRace = res;
+    g.round += 1;
+    if (g.round >= g.calendar.length) {
+      g.round = g.calendar.length;
+      g.seasonComplete = true;
+      addNews(g, "Season complete", "The chequered flag falls on season " + g.season + ". Review the standings, then start the next campaign from the Dynasty screen.", "accent");
+    }
+  };
+  var upgradePart = (g, key) => {
+    const level = g.parts[key];
+    if (level >= 10) return "That part is already at the limit of the regulations.";
+    const cost = partCost(level);
+    if (g.budget < cost) return "Not enough budget \u2014 that upgrade costs " + money(cost) + ".";
+    g.parts[key] = level + 1;
+    g.budget = round2(g.budget - cost);
+    g.ledger.rnd = round2(g.ledger.rnd + cost);
+    const def = PART_DEFS.find((p) => p.key === key);
+    addNews(g, "Upgrade fitted: " + (def ? def.name : key), "A new specification arrived from the factory for " + money(cost) + ". The car is now rated " + carRating(g.parts) + ".", "good");
+    return "New " + (def ? def.name.toLowerCase() : key) + " fitted for " + money(cost) + ".";
+  };
+  var renewContract = (g, driverId) => {
+    const d = g.drivers.find((x) => x.id === driverId);
+    if (!d) return "That driver is no longer with the team.";
+    const fee = round2(d.salary * 0.55);
+    if (g.budget < fee) return "A renewal costs " + money(fee) + " up front. You do not have it.";
+    g.budget = round2(g.budget - fee);
+    g.ledger.salaries = round2(g.ledger.salaries + fee);
+    d.contract += 1;
+    d.morale = clamp(d.morale + 6, 20, 100);
+    addNews(g, d.name + " extends", d.name + " has signed a one-year extension, keeping them at " + g.team.name + " until the end of season " + (g.season + d.contract - 1) + ".", "good");
+    return d.name + " signed for one more season.";
+  };
+  var signSponsor = (g, id) => {
+    if (g.sponsors.length >= 3) return "Three commercial partners is the limit for a team of this size.";
+    const offer = g.sponsorOffers.find((s) => s.id === id);
+    if (!offer) return "That offer has expired.";
+    if (g.sponsors.find((s) => s.id === id)) return "You already have that partner on board.";
+    if (g.reputation < offer.reputation) return offer.name + " wants a reputation of " + offer.reputation + ". Yours is " + Math.round(g.reputation) + ".";
+    g.sponsors.push({ ...offer });
+    g.budget = round2(g.budget + offer.signing);
+    g.ledger.sponsor = round2(g.ledger.sponsor + offer.signing);
+    addNews(g, offer.name + " joins the team", "A " + money(offer.signing) + " signing payment lands, plus " + money(offer.perRace) + " per race. Objective: " + offer.objective.toLowerCase() + ".", "good");
+    return offer.name + " is now a partner.";
+  };
+  var advanceSeason = (g) => {
+    if (!g.seasonComplete) return "The season is not finished yet.";
+    const dOrder = sortedDrivers(g);
+    const tOrder = sortedTeams(g);
+    const playerTeamRow = g.teamStandings.find((s) => s.id === "player");
+    const playerPos = tOrder.findIndex((t) => t.id === "player") + 1;
+    g.history.push({
+      season: g.season,
+      driverChampion: dOrder[0] ? dOrder[0].name : "\u2014",
+      teamChampion: tOrder[0] ? tOrder[0].name : "\u2014",
+      playerPosition: playerPos,
+      playerPoints: playerTeamRow ? playerTeamRow.points : 0,
+      playerWins: playerTeamRow ? playerTeamRow.wins : 0
+    });
+    const bonus = round2(Math.max(0, 11 - playerPos) * 2.5);
+    g.budget = round2(g.budget + bonus);
+    g.ledger.prize = round2(g.ledger.prize + bonus);
+    addNews(g, "Season " + g.season + " in the books", (dOrder[0] ? dOrder[0].name : "Nobody") + " is champion. " + g.team.name + " finished P" + playerPos + " in the constructors' table and banked " + money(bonus) + " in column-one money.", playerPos <= 3 ? "good" : "info");
+    g.drivers.forEach((d) => {
+      d.age += 1;
+      d.contract = Math.max(0, d.contract - 1);
+      if (d.age < 26 && d.potential > driverOverall(d)) d.pace = clamp(d.pace + 1, 1, 99);
+      if (d.age > 33) d.pace = clamp(d.pace - 1, 1, 99);
+      if (d.age > 30) d.experience = clamp(d.experience + 1, 1, 99);
+    });
+    const myDrivers = playerDrivers(g);
+    const salaries = round2(myDrivers.reduce((s, d) => s + d.salary, 0));
+    g.budget = round2(g.budget - salaries);
+    g.ledger.salaries = round2(g.ledger.salaries + salaries);
+    myDrivers.forEach((d) => {
+      if (d.contract === 0) {
+        d.salary = round2(d.salary * 1.15);
+        d.contract = 2;
+        addNews(g, d.name + " re-signs", "With the old deal expired, " + d.name + " stays for two more seasons at " + money(d.salary) + " a year.", "info");
+      }
+    });
+    g.rivals.forEach((r) => {
+      r.perf = clamp(r.perf + 1, 40, 97);
+    });
+    const regulated = [pick(PART_DEFS).key, pick(PART_DEFS).key];
+    regulated.forEach((k) => {
+      if (g.parts[k] > 1) g.parts[k] -= 1;
+    });
+    addNews(g, "New technical regulations", "A tightened rulebook costs the team a step in " + regulated.map((k) => (PART_DEFS.find((p) => p.key === k) || PART_DEFS[0]).name.toLowerCase()).join(" and ") + ". Everyone starts again.", "warn");
+    g.season += 1;
+    g.round = 0;
+    g.seasonComplete = false;
+    g.results = [];
+    g.lastRace = null;
+    g.driverStandings = g.drivers.map((d) => ({ id: d.id, name: d.name, code: d.code, teamId: d.teamId || "", points: 0, wins: 0, podiums: 0 }));
+    g.teamStandings = g.teamStandings.map((t) => ({ ...t, points: 0, wins: 0, podiums: 0 }));
+    g.calendar = CIRCUITS.map((c, i) => ({ round: i + 1, circuitId: c.id, date: new Date(Date.now() + (i + 1) * 7 * 864e5).toISOString() }));
+    addNews(g, "Season " + g.season + " begins", "Fourteen rounds, one title. The car is rated " + carRating(g.parts) + " and the budget stands at " + money(g.budget) + ".", "accent");
+    return "Season " + g.season + " is under way.";
+  };
+  var CSS = `
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800;900&family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600&display=swap');
+
+html, body { background:#04050a !important; margin:0; padding:0; }
+.apex, .apex * { box-sizing:border-box; }
+.apex {
+  --p:#00e5c8; --s:#101820; --a:#f5f7ff;
+  position:relative; width:100vw; margin-left:calc(50% - 50vw); min-height:100vh;
+  background:#04050a; color:#e7ecf5; font-family:'Inter',system-ui,-apple-system,sans-serif;
+  overflow-x:hidden; -webkit-font-smoothing:antialiased;
+}
+.apex-bg { position:fixed; inset:0; z-index:0; pointer-events:none;
+  background:
+    radial-gradient(900px 520px at 10% -8%, color-mix(in srgb, var(--p) 20%, transparent), transparent 70%),
+    radial-gradient(760px 460px at 95% 4%, color-mix(in srgb, var(--p) 11%, transparent), transparent 72%),
+    linear-gradient(180deg,#04050a 0%,#06080f 55%,#04050a 100%);
+}
+.apex-bg::before { content:''; position:absolute; inset:0;
+  background-image:linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+  background-size:58px 58px;
+  -webkit-mask-image:radial-gradient(circle at 50% 0%, #000 0%, transparent 78%);
+  mask-image:radial-gradient(circle at 50% 0%, #000 0%, transparent 78%);
+}
+.apex-bg::after { content:''; position:absolute; inset:0; opacity:.5;
+  background-image:repeating-linear-gradient(45deg, rgba(255,255,255,.018) 0 2px, transparent 2px 5px);
+}
+
+.shell { position:relative; z-index:1; display:grid; grid-template-columns:250px minmax(0,1fr); min-height:100vh; }
+.sidebar { position:sticky; top:0; height:100vh; padding:22px 14px; z-index:40;
+  display:flex; flex-direction:column; gap:18px;
+  border-right:1px solid rgba(255,255,255,.06);
+  background:linear-gradient(180deg, rgba(10,12,19,.94), rgba(6,8,13,.86)); backdrop-filter:blur(18px); }
+.brand { display:flex; align-items:center; gap:11px; padding:2px 8px 12px; }
+.brand-text { font-family:'Orbitron',sans-serif; font-weight:900; font-size:15px; letter-spacing:.14em; line-height:1.1; }
+.brand-sub { font-family:'Rajdhani',sans-serif; font-size:9.5px; letter-spacing:.32em; color:#6f7a90; text-transform:uppercase; margin-top:4px; }
+.navlist { display:flex; flex-direction:column; gap:4px; overflow-y:auto; }
+.nav-item { display:flex; align-items:center; gap:11px; padding:10px 11px; border-radius:8px; cursor:pointer;
+  color:#98a1b4; font-family:'Rajdhani',sans-serif; font-weight:600; letter-spacing:.11em; text-transform:uppercase;
+  font-size:12px; border:1px solid transparent; transition:all .18s ease; background:none; text-align:left; width:100%; }
+.nav-item:hover { color:#fff; background:rgba(255,255,255,.055); border-color:rgba(255,255,255,.07); }
+.nav-item.on { color:#04060a; background:linear-gradient(100deg, var(--p), color-mix(in srgb, var(--p) 55%, #000));
+  box-shadow:0 0 26px -8px var(--p); border-color:transparent; }
+.nav-item.on .nav-dot { background:#04060a; }
+.nav-dot { width:5px; height:5px; border-radius:99px; background:transparent; margin-left:auto; }
+.side-foot { margin-top:auto; display:flex; flex-direction:column; gap:10px; padding:0 4px; }
+.side-note { font-size:10.5px; color:#5f6a80; line-height:1.5; }
+
+.main { min-width:0; display:flex; flex-direction:column; }
+.topbar { position:sticky; top:0; z-index:30; display:flex; align-items:center; gap:14px; padding:14px 26px;
+  border-bottom:1px solid rgba(255,255,255,.06); background:rgba(6,8,13,.72); backdrop-filter:blur(16px); }
+.topbar-name { font-family:'Orbitron',sans-serif; font-weight:800; font-size:13.5px; letter-spacing:.12em; text-transform:uppercase; }
+.topbar-sub { font-size:10.5px; letter-spacing:.2em; text-transform:uppercase; color:#6f7a90; margin-top:3px; font-family:'Rajdhani',sans-serif; }
+.topbar-spacer { flex:1; }
+.chip { display:inline-flex; align-items:center; gap:7px; padding:7px 11px; border-radius:99px;
+  border:1px solid rgba(255,255,255,.09); background:rgba(255,255,255,.035);
+  font-family:'Rajdhani',sans-serif; font-size:11.5px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:#c3cbdb; }
+.chip b { color:#fff; font-size:12.5px; }
+.chip.accent { border-color:color-mix(in srgb, var(--p) 45%, transparent); color:color-mix(in srgb, var(--p) 85%, #fff); }
+.hamburger { display:none; }
+
+.view { padding:24px 26px 70px; animation:viewIn .5s cubic-bezier(.22,1,.36,1); }
+@keyframes viewIn { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:none; } }
+
+.card { position:relative; border-radius:12px; padding:18px;
+  background:linear-gradient(158deg, rgba(22,26,37,.8), rgba(9,11,17,.74));
+  border:1px solid rgba(255,255,255,.075); backdrop-filter:blur(14px);
+  box-shadow:0 20px 44px -30px #000, inset 0 1px 0 rgba(255,255,255,.05);
+  transition:border-color .25s ease, box-shadow .25s ease, transform .25s ease; }
+.card.hoverable:hover { border-color:color-mix(in srgb, var(--p) 42%, transparent);
+  box-shadow:0 0 0 1px color-mix(in srgb, var(--p) 16%, transparent), 0 26px 54px -30px color-mix(in srgb, var(--p) 55%, transparent); transform:translateY(-2px); }
+.card.accent-top::before { content:''; position:absolute; left:18px; right:18px; top:0; height:2px;
+  background:linear-gradient(90deg, transparent, var(--p), transparent); opacity:.9; }
+.card-title { font-family:'Rajdhani',sans-serif; font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:#8b93a7; margin-bottom:12px; display:flex; align-items:center; gap:8px; }
+
+h1,h2,h3,h4 { margin:0; }
+.display { font-family:'Orbitron',sans-serif; font-weight:800; text-transform:uppercase; letter-spacing:.05em; line-height:1.08; }
+.h1 { font-family:'Orbitron',sans-serif; font-weight:900; font-size:clamp(22px,3vw,34px); letter-spacing:.04em; text-transform:uppercase; line-height:1.05; }
+.h2 { font-family:'Orbitron',sans-serif; font-weight:800; font-size:17px; letter-spacing:.06em; text-transform:uppercase; }
+.h3 { font-family:'Rajdhani',sans-serif; font-weight:700; font-size:14px; letter-spacing:.14em; text-transform:uppercase; color:#cfd7e6; }
+.num { font-family:'Rajdhani',sans-serif; font-variant-numeric:tabular-nums; font-weight:700; letter-spacing:.02em; }
+.muted { color:#8b93a7; }
+.small { font-size:12.5px; }
+.tiny { font-size:10.5px; letter-spacing:.14em; text-transform:uppercase; font-family:'Rajdhani',sans-serif; }
+.glow { color:var(--p); text-shadow:0 0 18px color-mix(in srgb, var(--p) 60%, transparent); }
+
+.btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; cursor:pointer;
+  font-family:'Rajdhani',sans-serif; font-weight:700; letter-spacing:.14em; text-transform:uppercase; font-size:12.5px;
+  padding:11px 20px; border-radius:7px; border:1px solid rgba(255,255,255,.13); color:#e7ecf5;
+  background:rgba(255,255,255,.045); transition:all .18s ease; white-space:nowrap;
+  clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px); }
+.btn:hover:not([disabled]) { background:rgba(255,255,255,.1); border-color:rgba(255,255,255,.26); transform:translateY(-1px); }
+.btn:active:not([disabled]) { transform:translateY(0); }
+.btn-primary { color:#04060a; border-color:transparent;
+  background:linear-gradient(135deg, color-mix(in srgb, var(--p) 92%, #fff 8%), color-mix(in srgb, var(--p) 58%, #000 42%));
+  box-shadow:0 0 26px -8px color-mix(in srgb, var(--p) 75%, transparent); }
+.btn-primary:hover:not([disabled]) { box-shadow:0 0 38px -6px color-mix(in srgb, var(--p) 90%, transparent); filter:brightness(1.07); background:linear-gradient(135deg, color-mix(in srgb, var(--p) 92%, #fff 8%), color-mix(in srgb, var(--p) 58%, #000 42%)); }
+.btn-danger { color:#ff8b9c; border-color:rgba(255,90,120,.35); background:rgba(255,60,90,.08); }
+.btn-danger:hover:not([disabled]) { background:rgba(255,60,90,.16); }
+.btn-sm { padding:7px 12px; font-size:11px; letter-spacing:.12em; }
+.btn-lg { padding:15px 30px; font-size:14px; }
+.btn[disabled] { opacity:.35; cursor:not-allowed; box-shadow:none; }
+.btn-block { width:100%; }
+
+.field { display:flex; flex-direction:column; gap:7px; min-width:0; }
+.field > label { font-family:'Rajdhani',sans-serif; font-size:10.5px; letter-spacing:.2em; text-transform:uppercase; color:#8b93a7; }
+.input, select.input { width:100%; padding:11px 13px; background:rgba(255,255,255,.035); color:#e7ecf5;
+  border:1px solid rgba(255,255,255,.1); border-radius:7px; font-family:'Inter',sans-serif; font-size:14px; outline:none; transition:all .18s ease; }
+.input:focus { border-color:var(--p); box-shadow:0 0 0 3px color-mix(in srgb, var(--p) 16%, transparent); background:rgba(255,255,255,.05); }
+select.input { appearance:none; cursor:pointer; }
+.hint { font-size:11px; color:#6f7a90; }
+.err { font-size:11.5px; color:#ff8b9c; }
+
+.bar { height:6px; border-radius:99px; background:rgba(255,255,255,.075); overflow:hidden; width:100%; }
+.bar > i { display:block; height:100%; border-radius:99px; transition:width .9s cubic-bezier(.22,1,.36,1);
+  background:linear-gradient(90deg, color-mix(in srgb, var(--p) 45%, transparent), var(--p)); box-shadow:0 0 12px color-mix(in srgb, var(--p) 55%, transparent); }
+.bar.thin { height:4px; }
+.bar.tall { height:9px; }
+
+.row { display:flex; align-items:center; gap:10px; }
+.between { justify-content:space-between; }
+.wrap { flex-wrap:wrap; }
+.col { display:flex; flex-direction:column; }
+.grid { display:grid; gap:16px; }
+.g2 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.g3 { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.g4 { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.gap4 { gap:4px; } .gap6 { gap:6px; } .gap8 { gap:8px; } .gap12 { gap:12px; } .gap16 { gap:16px; } .gap20 { gap:20px; } .gap24 { gap:24px; }
+.divider { height:1px; background:rgba(255,255,255,.07); margin:12px 0; }
+
+.stat-label { font-family:'Rajdhani',sans-serif; font-size:10px; letter-spacing:.22em; text-transform:uppercase; color:#7c8698; }
+.stat-value { font-family:'Rajdhani',sans-serif; font-weight:700; font-variant-numeric:tabular-nums; font-size:27px; line-height:1.1; }
+.stat-sub { font-size:11px; color:#7c8698; margin-top:4px; }
+
+.table { width:100%; border-collapse:collapse; font-size:13px; }
+.table th { text-align:left; font-family:'Rajdhani',sans-serif; font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:#7c8698; padding:8px 10px; border-bottom:1px solid rgba(255,255,255,.09); font-weight:600; }
+.table td { padding:9px 10px; border-bottom:1px solid rgba(255,255,255,.045); vertical-align:middle; }
+.table tr.me td { background:color-mix(in srgb, var(--p) 11%, transparent); }
+.table tr.me td:first-child { box-shadow:inset 3px 0 0 var(--p); }
+.table tr:hover td { background:rgba(255,255,255,.03); }
+
+.pill { display:inline-flex; align-items:center; gap:6px; padding:3px 9px; border-radius:99px; font-family:'Rajdhani',sans-serif;
+  font-size:10px; letter-spacing:.14em; text-transform:uppercase; border:1px solid rgba(255,255,255,.12); color:#b6bfd1; background:rgba(255,255,255,.04); }
+.pill.good { color:#5df0b0; border-color:rgba(93,240,176,.32); background:rgba(93,240,176,.08); }
+.pill.warn { color:#ffc857; border-color:rgba(255,200,87,.32); background:rgba(255,200,87,.08); }
+.pill.bad { color:#ff8b9c; border-color:rgba(255,139,156,.32); background:rgba(255,139,156,.08); }
+.pill.accent { color:color-mix(in srgb, var(--p) 88%, #fff); border-color:color-mix(in srgb, var(--p) 45%, transparent); background:color-mix(in srgb, var(--p) 12%, transparent); }
+
+.swatch { width:34px; height:34px; border-radius:8px; border:1px solid rgba(255,255,255,.2); cursor:pointer; padding:0; overflow:hidden; background:none; }
+.swatch input { width:200%; height:200%; margin:-50%; border:none; padding:0; cursor:pointer; background:none; }
+.seg { display:inline-flex; gap:4px; padding:4px; border-radius:9px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); flex-wrap:wrap; }
+.seg button { border:none; background:none; color:#98a1b4; cursor:pointer; padding:7px 12px; border-radius:6px;
+  font-family:'Rajdhani',sans-serif; font-size:11px; letter-spacing:.13em; text-transform:uppercase; font-weight:700; transition:.18s; }
+.seg button:hover { color:#fff; background:rgba(255,255,255,.06); }
+.seg button.on { color:#04060a; background:var(--p); box-shadow:0 0 18px -6px var(--p); }
+
+.steps { display:flex; align-items:center; gap:10px; }
+.step { display:flex; align-items:center; gap:9px; font-family:'Rajdhani',sans-serif; font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:#6f7a90; }
+.step i { display:grid; place-items:center; width:24px; height:24px; border-radius:99px; border:1px solid rgba(255,255,255,.16); font-style:normal; font-size:11px; font-weight:700; }
+.step.on { color:#fff; }
+.step.on i { border-color:var(--p); color:var(--p); box-shadow:0 0 16px -4px var(--p); }
+.step.done i { background:var(--p); border-color:var(--p); color:#04060a; }
+.step-line { flex:1; height:1px; background:rgba(255,255,255,.12); min-width:18px; }
+
+.driver-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+.driver-card { position:relative; border-radius:11px; padding:14px; cursor:pointer;
+  background:linear-gradient(160deg, rgba(22,26,37,.85), rgba(9,11,17,.8)); border:1px solid rgba(255,255,255,.08); transition:all .2s ease; }
+.driver-card:hover { transform:translateY(-2px); border-color:rgba(255,255,255,.22); }
+.driver-card.sel { border-color:var(--p); box-shadow:0 0 0 1px var(--p), 0 22px 44px -28px var(--p); }
+.driver-card.academy::after { content:'ACADEMY'; position:absolute; top:10px; right:10px; font-family:'Rajdhani',sans-serif; font-size:8.5px;
+  letter-spacing:.16em; padding:3px 7px; border-radius:99px; color:#04060a; background:linear-gradient(90deg,#ffc857,#ff9d3d); }
+.avatar { width:40px; height:40px; border-radius:9px; display:grid; place-items:center; font-family:'Orbitron',sans-serif; font-weight:800; font-size:12px; color:#04060a; flex:none; }
+
+.livery-stage { position:relative; border-radius:14px; overflow:hidden; padding:8px 4px 0;
+  background:radial-gradient(120% 90% at 50% 110%, color-mix(in srgb, var(--p) 26%, transparent), transparent 62%),
+             linear-gradient(180deg, rgba(255,255,255,.03), rgba(0,0,0,.35));
+  border:1px solid rgba(255,255,255,.08); }
+.livery-floor { position:absolute; left:0; right:0; bottom:0; height:52%;
+  background-image:linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px),linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px);
+  background-size:34px 34px; transform:perspective(320px) rotateX(62deg); transform-origin:bottom; opacity:.5; }
+.car-wrap { position:relative; z-index:2; animation:carIn .8s cubic-bezier(.22,1,.36,1); }
+@keyframes carIn { from { opacity:0; transform:translateX(-18px) scale(.97); } to { opacity:1; transform:none; } }
+
+.hero { position:relative; z-index:1; min-height:100vh; display:flex; flex-direction:column; justify-content:center; padding:56px clamp(20px,7vw,110px); }
+.hero-title { font-family:'Orbitron',sans-serif; font-weight:900; letter-spacing:.06em; line-height:.94;
+  font-size:clamp(38px,8.4vw,104px); text-transform:uppercase; display:flex; flex-wrap:wrap; }
+.hero-title span { display:inline-block; animation:letterIn .7s cubic-bezier(.22,1,.36,1) both; }
+@keyframes letterIn { from { opacity:0; transform:translateY(28px) skewY(6deg); filter:blur(6px); } to { opacity:1; transform:none; filter:none; } }
+.hero-grad { background:linear-gradient(100deg, #fff 10%, var(--p) 55%, color-mix(in srgb, var(--p) 40%, #fff) 95%);
+  -webkit-background-clip:text; background-clip:text; color:transparent; }
+.scan { position:absolute; left:0; right:0; height:1px; background:linear-gradient(90deg, transparent, var(--p), transparent); opacity:.5; animation:scanMove 6s linear infinite; }
+@keyframes scanMove { 0% { top:12%; } 50% { top:78%; } 100% { top:12%; } }
+.orb { position:absolute; border-radius:50%; filter:blur(60px); opacity:.5; animation:float 14s ease-in-out infinite; }
+@keyframes float { 0%,100% { transform:translate3d(0,0,0); } 50% { transform:translate3d(18px,-26px,0); } }
+
+.cd-num { font-family:'Rajdhani',sans-serif; font-weight:700; font-variant-numeric:tabular-nums; font-size:clamp(20px,2.6vw,30px); line-height:1; }
+.ring { position:relative; display:grid; place-items:center; }
+.ring-mask { position:absolute; inset:0; border-radius:50%; }
+
+.toast { position:fixed; left:50%; bottom:26px; transform:translateX(-50%); z-index:200; max-width:min(560px,92vw);
+  padding:13px 20px; border-radius:9px; font-size:13px; animation:toastIn .35s cubic-bezier(.22,1,.36,1);
+  background:rgba(12,15,22,.96); border:1px solid color-mix(in srgb, var(--p) 50%, transparent);
+  box-shadow:0 0 40px -12px color-mix(in srgb, var(--p) 80%, transparent); color:#eef2fa; }
+.toast.bad { border-color:rgba(255,139,156,.5); box-shadow:0 0 40px -12px rgba(255,60,90,.7); }
+@keyframes toastIn { from { opacity:0; transform:translate(-50%,18px); } to { opacity:1; transform:translate(-50%,0); } }
+
+.fade-up { animation:fadeUp .55s cubic-bezier(.22,1,.36,1) both; }
+@keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:none; } }
+.pop { animation:pop .45s cubic-bezier(.22,1,.36,1) both; }
+@keyframes pop { from { opacity:0; transform:scale(.94); } to { opacity:1; transform:none; } }
+.pulse-dot { width:7px; height:7px; border-radius:99px; background:var(--p); box-shadow:0 0 0 0 var(--p); animation:pulse 2s infinite; }
+@keyframes pulse { 0% { box-shadow:0 0 0 0 color-mix(in srgb, var(--p) 70%, transparent); } 70% { box-shadow:0 0 0 9px transparent; } 100% { box-shadow:0 0 0 0 transparent; } }
+
+.modal-back { position:fixed; inset:0; z-index:150; display:grid; place-items:center; padding:20px;
+  background:rgba(3,4,8,.78); backdrop-filter:blur(6px); animation:viewIn .25s ease; }
+.modal { width:min(760px,100%); max-height:88vh; overflow:auto; }
+.empty { text-align:center; padding:34px 18px; color:#6f7a90; }
+.locked { opacity:.55; }
+.noscroll { overflow:hidden; }
+
+@media (max-width:1180px) {
+  .driver-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .g4 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (max-width:980px) {
+  .shell { grid-template-columns:1fr; }
+  .sidebar { position:fixed; left:0; top:0; width:262px; transform:translateX(-102%); transition:transform .32s cubic-bezier(.22,1,.36,1); box-shadow:24px 0 60px -30px #000; }
+  .sidebar.open { transform:none; }
+  .hamburger { display:inline-flex; }
+  .g3 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .view { padding:18px 16px 64px; }
+  .topbar { padding:12px 14px; }
+}
+@media (max-width:720px) {
+  .g2, .g3, .g4 { grid-template-columns:minmax(0,1fr); }
+  .driver-grid { grid-template-columns:minmax(0,1fr); }
+  .hero { padding:38px 20px; }
+  .stat-value { font-size:23px; }
+  .hide-sm { display:none !important; }
+}
+`;
+  var ICONS = {
+    grid: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
+    wrench: "M14.7 6.3a4 4 0 105.6 5.6L21 13l-8 8-2-2 8-8-1.3-1.3zM3 21l6-6",
+    helmet: "M12 3a9 9 0 100 18h2v-4h-2a5 5 0 010-10h4v4h4A9 9 0 0012 3z",
+    flag: "M5 21V4m0 0l6 2 4-2 5 2v9l-5-2-4 2-6-2z",
+    podium: "M4 20h16M8 20v-6H4v6M16 20v-9h4v9M10 20v-4h4v4",
+    coin: "M12 3a9 9 0 100 18 9 9 0 000-18zm0 4v8m2-6.5a2.5 2.5 0 00-4 2c0 2.5 4 1.5 4 4a2.5 2.5 0 01-4 2",
+    trophy: "M8 4h8v5a4 4 0 01-8 0V4zM8 5H5v2a3 3 0 003 3M16 5h3v2a3 3 0 01-3 3M12 13v5m-3 3h6",
+    cog: "M12 9a3 3 0 100 6 3 3 0 000-6zM19.4 15a7.6 7.6 0 000-6l2-1.2-2-3.4-2 1.2a7.6 7.6 0 00-5.2-3L12 0H8l-.2 2.6a7.6 7.6 0 00-5.2 3l-2-1.2-2 3.4 2 1.2a7.6 7.6 0 000 6l-2 1.2 2 3.4 2-1.2a7.6 7.6 0 005.2 3L8 24h4l.2-2.6a7.6 7.6 0 005.2-3l2 1.2 2-3.4z",
+    menu: "M3 6h18M3 12h18M3 18h18",
+    close: "M6 6l12 12M18 6L6 18",
+    check: "M4 12.5l5 5L20 6.5",
+    plus: "M12 5v14M5 12h14",
+    arrow: "M5 12h14M13 6l6 6-6 6",
+    bolt: "M13 2L4 14h6l-1 8 9-12h-6z",
+    speed: "M12 20a8 8 0 110-16 8 8 0 010 16zm0-8l4-3"
+  };
+  var Icon = ({ name, size = 16, color }) => /* @__PURE__ */ React.createElement(
+    "svg",
+    {
+      width: size,
+      height: size,
+      viewBox: "0 0 24 24",
+      fill: "none",
+      stroke: color || "currentColor",
+      strokeWidth: "1.9",
+      strokeLinecap: "round",
+      strokeLinejoin: "round",
+      style: { flex: "none" }
+    },
+    /* @__PURE__ */ React.createElement("path", { d: ICONS[name] || ICONS.grid })
+  );
+  var useCountUp = (target, duration = 850) => {
+    const [val, setVal] = React.useState(target);
+    const fromRef = React.useRef(target);
+    const prevTarget = React.useRef(target);
+    React.useEffect(() => {
+      const from = prevTarget.current;
+      prevTarget.current = target;
+      fromRef.current = from;
+      const start = performance.now();
+      let raf = 0;
+      const tick = (now) => {
+        const p = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - p, 3);
+        setVal(from + (target - from) * eased);
+        if (p < 1) raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+      return () => cancelAnimationFrame(raf);
+    }, [target, duration]);
+    return val;
+  };
+  var CountUp = ({ value, decimals = 0, prefix = "", suffix = "", className }) => {
+    const v = useCountUp(value);
+    return /* @__PURE__ */ React.createElement("span", { className: className || "num" }, prefix, v.toFixed(decimals), suffix);
+  };
+  var Bar = ({ value, max = 100, tall, thin, tone }) => /* @__PURE__ */ React.createElement("div", { className: "bar" + (tall ? " tall" : "") + (thin ? " thin" : "") }, /* @__PURE__ */ React.createElement("i", { style: { width: clamp(value / Math.max(1, max) * 100, 0, 100) + "%", background: tone ? tone : void 0 } }));
+  var Ring = ({ value, size = 132, label }) => {
+    const v = useCountUp(value);
+    const pct = clamp(v, 0, 100);
+    return /* @__PURE__ */ React.createElement("div", { className: "ring", style: { width: size, height: size } }, /* @__PURE__ */ React.createElement("div", { style: {
+      position: "absolute",
+      inset: 0,
+      borderRadius: "50%",
+      background: "conic-gradient(var(--p) " + pct * 3.6 + "deg, rgba(255,255,255,.07) 0)"
+    } }), /* @__PURE__ */ React.createElement("div", { style: {
+      position: "absolute",
+      inset: 7,
+      borderRadius: "50%",
+      background: "#0a0d14",
+      border: "1px solid rgba(255,255,255,.07)"
+    } }), /* @__PURE__ */ React.createElement("div", { style: { position: "relative", textAlign: "center" } }, /* @__PURE__ */ React.createElement("div", { className: "num", style: { fontSize: size * 0.28, lineHeight: 1 } }, Math.round(v)), label ? /* @__PURE__ */ React.createElement("div", { className: "stat-label", style: { marginTop: 3 } }, label) : null));
+  };
+  var StatCard = ({ label, value, sub, accent, children }) => /* @__PURE__ */ React.createElement("div", { className: "card hoverable", style: { padding: 15 } }, /* @__PURE__ */ React.createElement("div", { className: "stat-label" }, label), value !== void 0 ? /* @__PURE__ */ React.createElement("div", { className: "stat-value", style: { color: accent ? "var(--p)" : void 0, marginTop: 5 } }, value) : null, children, sub ? /* @__PURE__ */ React.createElement("div", { className: "stat-sub" }, sub) : null);
+  var SectionHead = ({ title, sub, right }) => /* @__PURE__ */ React.createElement("div", { className: "row between wrap", style: { marginBottom: 14 } }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "h2" }, title), sub ? /* @__PURE__ */ React.createElement("div", { className: "small muted", style: { marginTop: 4 } }, sub) : null), right);
+  var LogoMark = ({ color = "var(--p)", size = 26 }) => /* @__PURE__ */ React.createElement("svg", { width: size, height: size, viewBox: "0 0 32 32", fill: "none" }, /* @__PURE__ */ React.createElement("path", { d: "M4 26L14 6h4l10 20h-6l-2-4h-8l-2 4z", stroke: color, strokeWidth: "2" }), /* @__PURE__ */ React.createElement("path", { d: "M13 17h6", stroke: color, strokeWidth: "2" }));
+  var LOGO_PATHS = {
+    shield: "M50 5 L92 21 V55 C92 76 72 91 50 97 C28 91 8 76 8 55 V21 Z",
+    hex: "M50 4 L92 27 V73 L50 96 L8 73 V27 Z",
+    diamond: "M50 3 L97 50 L50 97 L3 50 Z",
+    bolt: "M60 4 L20 55 H45 L38 96 L82 42 H55 Z"
+  };
+  var TeamBadge = ({ team, size = 46 }) => /* @__PURE__ */ React.createElement("svg", { width: size, height: size, viewBox: "0 0 100 100", style: { flex: "none" } }, team.logo === "circle" ? /* @__PURE__ */ React.createElement("circle", { cx: "50", cy: "50", r: "45", fill: team.primary, stroke: team.accent, strokeWidth: "5" }) : /* @__PURE__ */ React.createElement("path", { d: LOGO_PATHS[team.logo] || LOGO_PATHS.shield, fill: team.primary, stroke: team.accent, strokeWidth: "5" }), /* @__PURE__ */ React.createElement("text", { x: "50", y: "59", textAnchor: "middle", fontFamily: "Orbitron, sans-serif", fontWeight: "900", fontSize: "27", fill: team.secondary }, team.code));
+  var CAR_BODY = "M138 152 L246 158 L318 150 L432 144 L556 130 L636 138 L758 148 L892 168 L872 192 L700 198 L520 202 L300 204 L148 198 Z";
+  var CarSvg = ({ team, height = 210 }) => {
+    const uidRef = React.useRef("car" + Math.random().toString(36).slice(2, 8));
+    const uid = uidRef.current;
+    const font = (NUMBER_FONTS.find((f) => f.key === team.numberFont) || NUMBER_FONTS[0]).stack;
+    const bodyFill = team.pattern === "gradient" ? "url(#" + uid + "grad)" : team.pattern === "carbon" ? team.primary : team.primary;
+    return /* @__PURE__ */ React.createElement("svg", { viewBox: "0 0 920 300", width: "100%", height, style: { display: "block", filter: "drop-shadow(0 22px 28px rgba(0,0,0,.55))" } }, /* @__PURE__ */ React.createElement("defs", null, /* @__PURE__ */ React.createElement("linearGradient", { id: uid + "grad", x1: "0", y1: "0", x2: "1", y2: "0.4" }, /* @__PURE__ */ React.createElement("stop", { offset: "0%", stopColor: team.secondary }), /* @__PURE__ */ React.createElement("stop", { offset: "45%", stopColor: team.primary }), /* @__PURE__ */ React.createElement("stop", { offset: "100%", stopColor: team.accent })), /* @__PURE__ */ React.createElement("pattern", { id: uid + "carbon", width: "10", height: "10", patternUnits: "userSpaceOnUse" }, /* @__PURE__ */ React.createElement("rect", { width: "10", height: "10", fill: "#0e1016" }), /* @__PURE__ */ React.createElement("rect", { width: "5", height: "5", fill: "#1b1f28" }), /* @__PURE__ */ React.createElement("rect", { x: "5", y: "5", width: "5", height: "5", fill: "#1b1f28" })), /* @__PURE__ */ React.createElement("clipPath", { id: uid + "clip" }, /* @__PURE__ */ React.createElement("path", { d: CAR_BODY })), /* @__PURE__ */ React.createElement("linearGradient", { id: uid + "wheel", x1: "0", y1: "0", x2: "0", y2: "1" }, /* @__PURE__ */ React.createElement("stop", { offset: "0%", stopColor: "#22262f" }), /* @__PURE__ */ React.createElement("stop", { offset: "100%", stopColor: "#0a0c11" }))), /* @__PURE__ */ React.createElement("ellipse", { cx: "470", cy: "258", rx: "400", ry: "18", fill: "rgba(0,0,0,.45)" }), /* @__PURE__ */ React.createElement("rect", { x: "58", y: "86", width: "168", height: "11", rx: "4", fill: team.accent, opacity: "0.95" }), /* @__PURE__ */ React.createElement("rect", { x: "58", y: "101", width: "168", height: "7", rx: "3", fill: team.secondary }), /* @__PURE__ */ React.createElement("rect", { x: "54", y: "80", width: "9", height: "112", rx: "4", fill: team.secondary }), /* @__PURE__ */ React.createElement("rect", { x: "218", y: "80", width: "9", height: "112", rx: "4", fill: team.secondary }), /* @__PURE__ */ React.createElement("rect", { x: "128", y: "112", width: "6", height: "76", fill: team.accent, opacity: "0.55" }), /* @__PURE__ */ React.createElement("path", { d: CAR_BODY, fill: bodyFill }), /* @__PURE__ */ React.createElement("g", { clipPath: "url(#" + uid + "clip)" }, team.pattern === "stripes" && /* @__PURE__ */ React.createElement("g", { opacity: "0.95" }, [0, 1, 2].map((i) => /* @__PURE__ */ React.createElement("rect", { key: i, x: 300 + i * 62, y: 110, width: 26, height: 130, fill: team.secondary, transform: "rotate(16 " + (300 + i * 62) + " 160)" }))), team.pattern === "chevron" && /* @__PURE__ */ React.createElement("g", { opacity: "0.95" }, [0, 1, 2, 3].map((i) => /* @__PURE__ */ React.createElement("path", { key: i, d: "M" + (330 + i * 92) + " 108 L" + (392 + i * 92) + " 168 L" + (330 + i * 92) + " 228 L" + (356 + i * 92) + " 228 L" + (418 + i * 92) + " 168 L" + (356 + i * 92) + " 108 Z", fill: team.secondary }))), team.pattern === "carbon" && /* @__PURE__ */ React.createElement("rect", { x: "470", y: "90", width: "460", height: "140", fill: "url(#" + uid + "carbon)" }), /* @__PURE__ */ React.createElement("path", { d: "M138 152 L246 158 L318 150 L432 144 L556 130 L636 138 L758 148 L892 168 L872 178 L700 184 L520 188 L300 190 L148 184 Z", fill: "rgba(255,255,255,.13)" }), /* @__PURE__ */ React.createElement("rect", { x: "250", y: "196", width: "250", height: "8", fill: team.accent, opacity: "0.85" })), /* @__PURE__ */ React.createElement("path", { d: "M300 158 L516 152 L566 166 L548 198 L318 200 Z", fill: team.secondary, opacity: "0.96" }), /* @__PURE__ */ React.createElement("path", { d: "M300 158 L516 152 L566 166 L548 198 L318 200 Z", fill: "none", stroke: team.accent, strokeWidth: "1.6", opacity: "0.6" }), /* @__PURE__ */ React.createElement("ellipse", { cx: "606", cy: "141", rx: "34", ry: "10", fill: "#05070b" }), /* @__PURE__ */ React.createElement("path", { d: "M556 132 Q604 106 656 138", stroke: team.secondary, strokeWidth: "9", fill: "none", strokeLinecap: "round" }), /* @__PURE__ */ React.createElement("path", { d: "M556 132 Q604 108 654 136", stroke: team.accent, strokeWidth: "2", fill: "none", opacity: "0.8" }), /* @__PURE__ */ React.createElement("text", { x: "790", y: "186", textAnchor: "middle", fontFamily: font, fontWeight: "800", fontSize: "34", fill: team.accent, transform: "rotate(-6 790 186)" }, team.number), /* @__PURE__ */ React.createElement("text", { x: "408", y: "188", textAnchor: "middle", fontFamily: font, fontWeight: "800", fontSize: "30", fill: team.accent, opacity: "0.95" }, team.number), /* @__PURE__ */ React.createElement("text", { x: "142", y: "120", textAnchor: "middle", fontFamily: "Orbitron, sans-serif", fontWeight: "800", fontSize: "15", fill: team.secondary }, team.code), /* @__PURE__ */ React.createElement("rect", { x: "756", y: "208", width: "158", height: "10", rx: "4", fill: team.accent }), /* @__PURE__ */ React.createElement("rect", { x: "768", y: "220", width: "140", height: "8", rx: "3", fill: team.secondary }), /* @__PURE__ */ React.createElement("rect", { x: "856", y: "196", width: "8", height: "42", rx: "3", fill: team.secondary }), /* @__PURE__ */ React.createElement("path", { d: "M210 200 L760 196 L770 210 L210 214 Z", fill: "#0b0d12", opacity: "0.9" }), [{ x: 196 }, { x: 706 }].map((w) => /* @__PURE__ */ React.createElement("g", { key: w.x }, /* @__PURE__ */ React.createElement("circle", { cx: w.x, cy: "210", r: "54", fill: "url(#" + uid + "wheel)", stroke: "#000", strokeWidth: "2" }), /* @__PURE__ */ React.createElement("circle", { cx: w.x, cy: "210", r: "54", fill: "none", stroke: team.accent, strokeWidth: "2.5", opacity: "0.85" }), /* @__PURE__ */ React.createElement("circle", { cx: w.x, cy: "210", r: "27", fill: "#151922", stroke: team.secondary, strokeWidth: "3" }), /* @__PURE__ */ React.createElement("circle", { cx: w.x, cy: "210", r: "9", fill: team.accent, opacity: "0.9" }), [0, 60, 120, 180, 240, 300].map((a) => /* @__PURE__ */ React.createElement("line", { key: a, x1: w.x, y1: 210, x2: w.x + 26 * Math.cos(a * Math.PI / 180), y2: 210 + 26 * Math.sin(a * Math.PI / 180), stroke: "#2a3040", strokeWidth: "3" })))));
+  };
+  var TeamTag = ({ g, teamId }) => /* @__PURE__ */ React.createElement("span", { className: "row gap6", style: { gap: 7 } }, /* @__PURE__ */ React.createElement("span", { style: { width: 3, height: 13, borderRadius: 2, background: teamColorOf(g, teamId) } }), /* @__PURE__ */ React.createElement("span", { className: "small", style: { color: "#c3cbdb" } }, teamNameOf(g, teamId)));
+  var DriverName = ({ d }) => /* @__PURE__ */ React.createElement("span", { className: "row gap6", style: { gap: 7 } }, /* @__PURE__ */ React.createElement("span", { className: "tiny", style: { color: "#6f7a90" } }, d.code), /* @__PURE__ */ React.createElement("span", { style: { fontWeight: 500 } }, d.name), /* @__PURE__ */ React.createElement("span", { className: "tiny", style: { color: "#5f6a80" } }, d.nat));
+  var StatLine = ({ label, value }) => /* @__PURE__ */ React.createElement("div", { className: "row between", style: { gap: 10 } }, /* @__PURE__ */ React.createElement("span", { className: "tiny", style: { color: "#8b93a7", minWidth: 96 } }, label), /* @__PURE__ */ React.createElement("div", { style: { flex: 1 } }, /* @__PURE__ */ React.createElement(Bar, { value })), /* @__PURE__ */ React.createElement("span", { className: "num", style: { width: 26, textAlign: "right", fontSize: 12.5 } }, Math.round(value)));
+  var Confirm = ({ text, onYes, onNo }) => /* @__PURE__ */ React.createElement("div", { className: "modal-back", onClick: onNo }, /* @__PURE__ */ React.createElement("div", { className: "card pop", style: { maxWidth: 420 }, onClick: (e) => e.stopPropagation() }, /* @__PURE__ */ React.createElement("div", { className: "h3", style: { marginBottom: 10 } }, "Are you sure?"), /* @__PURE__ */ React.createElement("p", { className: "small muted", style: { marginTop: 0, lineHeight: 1.6 } }, text), /* @__PURE__ */ React.createElement("div", { className: "row gap8", style: { marginTop: 16, justifyContent: "flex-end" } }, /* @__PURE__ */ React.createElement("button", { className: "btn", onClick: onNo }, "Cancel"), /* @__PURE__ */ React.createElement("button", { className: "btn btn-danger", onClick: onYes }, "Confirm"))));
+  var Ctx = React.createContext({});
+  var useGame = () => React.useContext(Ctx);
+  var varsOf = (t) => ({ "--p": t.primary, "--s": t.secondary, "--a": t.accent });
+  var StartScreen = () => {
+    const { hasSave, continueCareer, newCareer, resetAll, saveTs } = useGame();
+    const [confirming, setConfirming] = React.useState(false);
+    const titleA = "APEX".split("");
+    const titleB = "DYNASTY".split("");
+    return /* @__PURE__ */ React.createElement("div", { className: "hero", style: varsOf({ primary: "#00E5C8", secondary: "#07161A", accent: "#E9FFFB" }) }, /* @__PURE__ */ React.createElement("div", { className: "orb", style: { width: 320, height: 320, background: "var(--p)", top: "-6%", left: "-4%" } }), /* @__PURE__ */ React.createElement("div", { className: "orb", style: { width: 260, height: 260, background: "#7C5CFF", bottom: "2%", right: "4%", animationDelay: "2s" } }), /* @__PURE__ */ React.createElement("div", { className: "scan" }), /* @__PURE__ */ React.createElement("div", { style: { position: "relative", zIndex: 2, maxWidth: 980 } }, /* @__PURE__ */ React.createElement("div", { className: "row gap8", style: { marginBottom: 22, animation: "fadeUp .6s both" } }, /* @__PURE__ */ React.createElement(LogoMark, { size: 22 }), /* @__PURE__ */ React.createElement("span", { className: "tiny", style: { color: "#8b93a7", letterSpacing: ".3em" } }, "FIA Vantage Championship \xB7 Season One")), /* @__PURE__ */ React.createElement("h1", { className: "hero-title", style: { margin: 0 } }, titleA.map((ch, i) => /* @__PURE__ */ React.createElement("span", { key: "a" + i, style: { animationDelay: i * 0.045 + "s" } }, ch)), /* @__PURE__ */ React.createElement("span", { style: { width: "0.34em" } }), titleB.map((ch, i) => /* @__PURE__ */ React.createElement("span", { key: "b" + i, className: "hero-grad", style: { animationDelay: 0.28 + i * 0.045 + "s" } }, ch))), /* @__PURE__ */ React.createElement("p", { style: { maxWidth: 560, marginTop: 22, marginBottom: 0, fontSize: 15.5, lineHeight: 1.7, color: "#a9b3c6", animation: "fadeUp .7s .5s both" } }, "Build a team from nothing, sign two drivers, develop the car and chase a world championship across decades. Every team, driver, circuit and sponsor in this world is invented."), /* @__PURE__ */ React.createElement("div", { className: "row wrap gap8", style: { marginTop: 26, animation: "fadeUp .7s .6s both" } }, ["Livery designer", "20 drivers", "14 circuits", "8 car parts", "Sponsors", "Multi-season"].map((f) => /* @__PURE__ */ React.createElement("span", { key: f, className: "pill" }, f))), /* @__PURE__ */ React.createElement("div", { className: "row wrap gap12", style: { marginTop: 38, animation: "fadeUp .7s .72s both" } }, /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary btn-lg", "data-testid": "new-career", onClick: newCareer }, /* @__PURE__ */ React.createElement(Icon, { name: "bolt", size: 16 }), " New Career"), /* @__PURE__ */ React.createElement("button", { className: "btn btn-lg", onClick: continueCareer, disabled: !hasSave }, /* @__PURE__ */ React.createElement(Icon, { name: "arrow", size: 16 }), " Continue"), hasSave && /* @__PURE__ */ React.createElement("button", { className: "btn btn-lg btn-danger", onClick: () => setConfirming(true) }, "Reset")), /* @__PURE__ */ React.createElement("div", { className: "small", style: { marginTop: 18, color: "#5f6a80", animation: "fadeUp .7s .85s both" } }, hasSave && saveTs ? "Career found \xB7 last saved " + new Date(saveTs).toLocaleString() + " \xB7 progress saves itself after every action" : "No career yet. Start a new one \u2014 progress saves itself in this browser after every action.")), /* @__PURE__ */ React.createElement("div", { style: { position: "relative", zIndex: 2, marginTop: 60, display: "flex", justifyContent: "flex-end", animation: "fadeUp .9s .95s both" } }, /* @__PURE__ */ React.createElement("div", { style: { width: "min(520px,100%)", opacity: 0.9 } }, /* @__PURE__ */ React.createElement(CarSvg, { team: { primary: "#00E5C8", secondary: "#07161A", accent: "#E9FFFB", pattern: "gradient", numberFont: "orbitron", number: "01", code: "APX" }, height: 180 }))), confirming && /* @__PURE__ */ React.createElement(
+      Confirm,
+      {
+        text: "This deletes the career saved in this browser. It cannot be undone.",
+        onYes: () => {
+          setConfirming(false);
+          resetAll();
+        },
+        onNo: () => setConfirming(false)
+      }
+    ));
+  };
+  var PALETTES = [
+    { name: "Cyan Surge", primary: "#00E5C8", secondary: "#07231F", accent: "#E9FFFB" },
+    { name: "Solar Flare", primary: "#FF7A1A", secondary: "#231003", accent: "#FFE8CC" },
+    { name: "Ultraviolet", primary: "#A855F7", secondary: "#160A26", accent: "#F1E6FF" },
+    { name: "Ice Blue", primary: "#3B82F6", secondary: "#08152B", accent: "#DCEBFF" },
+    { name: "Acid Lime", primary: "#B6FF2E", secondary: "#15210A", accent: "#F2FFD6" },
+    { name: "Crimson", primary: "#FF3B5C", secondary: "#24060D", accent: "#FFE0E6" },
+    { name: "Gold Leaf", primary: "#FFC857", secondary: "#241A05", accent: "#FFF6DC" },
+    { name: "Monochrome", primary: "#E7ECF5", secondary: "#151821", accent: "#9AA4B8" }
+  ];
+  var WizardScreen = () => {
+    const { startCareer, notify } = useGame();
+    const [step, setStep] = React.useState(0);
+    const [difficulty, setDifficulty] = React.useState("pro");
+    const [error, setError] = React.useState("");
+    const [team, setTeam] = React.useState({
+      name: "",
+      code: "",
+      hq: "GBR",
+      motto: "",
+      primary: "#00E5C8",
+      secondary: "#07231F",
+      accent: "#E9FFFB",
+      pattern: "gradient",
+      logo: "shield",
+      numberFont: "orbitron",
+      number: "07"
+    });
+    const set = (k, v) => setTeam((t) => ({ ...t, [k]: v }));
+    const randomise = () => {
+      const p = pick(PALETTES);
+      setTeam((t) => ({
+        ...t,
+        primary: p.primary,
+        secondary: p.secondary,
+        accent: p.accent,
+        pattern: pick(PATTERNS).key,
+        logo: pick(LOGOS).key,
+        numberFont: pick(NUMBER_FONTS).key
+      }));
+    };
+    const next = () => {
+      if (step === 0) {
+        if (team.name.trim().length < 3) return setError("Give your team a name of at least three characters.");
+        if (team.code.length !== 3) return setError("Your team code must be exactly three letters \u2014 it goes on the car and the timing screens.");
+        if (!team.hq) return setError("Choose a home country for the team.");
+      }
+      setError("");
+      if (step < 2) {
+        setStep(step + 1);
+        return;
+      }
+      startCareer(
+        {
+          ...team,
+          name: team.name.trim(),
+          code: team.code.toUpperCase(),
+          motto: team.motto.trim() || "Born to chase the limit.",
+          number: team.number || "07"
+        },
+        difficulty
+      );
+    };
+    const diff = DIFFICULTIES.find((d) => d.key === difficulty) || DIFFICULTIES[1];
+    return /* @__PURE__ */ React.createElement("div", { style: { ...varsOf(team), position: "relative", zIndex: 1, minHeight: "100vh", padding: "28px clamp(16px,4vw,54px) 60px" } }, /* @__PURE__ */ React.createElement("div", { className: "row between wrap gap12", style: { marginBottom: 26 } }, /* @__PURE__ */ React.createElement("div", { className: "row gap12" }, /* @__PURE__ */ React.createElement(LogoMark, { size: 24 }), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "tiny", style: { letterSpacing: ".3em", color: "#8b93a7" } }, "New Career"), /* @__PURE__ */ React.createElement("div", { className: "h2", style: { marginTop: 2 } }, "Build your team"))), /* @__PURE__ */ React.createElement("div", { className: "steps hide-sm" }, ["Identity", "Livery", "Difficulty"].map((label, i) => /* @__PURE__ */ React.createElement(React.Fragment, { key: label }, i > 0 && /* @__PURE__ */ React.createElement("span", { className: "step-line" }), /* @__PURE__ */ React.createElement("span", { className: "step " + (i === step ? "on" : i < step ? "done" : "") }, /* @__PURE__ */ React.createElement("i", null, i < step ? "\u2713" : i + 1), label))))), step === 0 && /* @__PURE__ */ React.createElement("div", { className: "grid g2 fade-up", style: { alignItems: "start", gap: 22 } }, /* @__PURE__ */ React.createElement("div", { className: "card accent-top", style: { padding: 22 } }, /* @__PURE__ */ React.createElement("div", { className: "h3", style: { marginBottom: 16 } }, "Team identity"), /* @__PURE__ */ React.createElement("div", { className: "col gap16" }, /* @__PURE__ */ React.createElement("div", { className: "field" }, /* @__PURE__ */ React.createElement("label", null, "Team name"), /* @__PURE__ */ React.createElement(
+      "input",
+      {
+        className: "input",
+        "data-testid": "team-name",
+        maxLength: 26,
+        placeholder: "e.g. Meridian Vanguard",
+        value: team.name,
+        onChange: (e) => set("name", e.target.value)
+      }
+    ), /* @__PURE__ */ React.createElement("div", { className: "hint" }, "Appears on the entry list and in the news feed.")), /* @__PURE__ */ React.createElement("div", { className: "grid g2", style: { gap: 14 } }, /* @__PURE__ */ React.createElement("div", { className: "field" }, /* @__PURE__ */ React.createElement("label", null, "Three-letter code"), /* @__PURE__ */ React.createElement(
+      "input",
+      {
+        className: "input num",
+        "data-testid": "team-code",
+        maxLength: 3,
+        placeholder: "MVG",
+        value: team.code,
+        style: { letterSpacing: ".3em", textTransform: "uppercase", fontSize: 18 },
+        onChange: (e) => set("code", e.target.value.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 3))
+      }
+    )), /* @__PURE__ */ React.createElement("div", { className: "field" }, /* @__PURE__ */ React.createElement("label", null, "Car number"), /* @__PURE__ */ React.createElement(
+      "input",
+      {
+        className: "input num",
+        maxLength: 2,
+        value: team.number,
+        onChange: (e) => set("number", e.target.value.replace(/[^0-9]/g, "").slice(0, 2))
+      }
+    ))), /* @__PURE__ */ React.createElement("div", { className: "field" }, /* @__PURE__ */ React.createElement("label", null, "Headquarters"), /* @__PURE__ */ React.createElement("select", { className: "input", value: team.hq, onChange: (e) => set("hq", e.target.value) }, COUNTRIES.map((c) => /* @__PURE__ */ React.createElement("option", { key: c.code, value: c.code }, c.name)))), /* @__PURE__ */ React.createElement("div", { className: "field" }, /* @__PURE__ */ React.createElement("label", null, "Team motto"), /* @__PURE__ */ React.createElement(
+      "input",
+      {
+        className: "input",
+        maxLength: 60,
+        placeholder: "Pressure makes diamonds",
+        value: team.motto,
+        onChange: (e) => set("motto", e.target.value)
+      }
+    ), /* @__PURE__ */ React.createElement("div", { className: "hint" }, "Optional \u2014 shown on your team card.")))), /* @__PURE__ */ React.createElement("div", { className: "card", style: { padding: 22, overflow: "hidden" } }, /* @__PURE__ */ React.createElement("div", { className: "card-title" }, "Entry preview"), /* @__PURE__ */ React.createElement("div", { className: "row gap12", style: { marginBottom: 16 } }, /* @__PURE__ */ React.createElement(TeamBadge, { team: { ...team, code: team.code || "???" }, size: 58 }), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "h2", style: { fontSize: 19 } }, team.name || "Your team name"), /* @__PURE__ */ React.createElement("div", { className: "small muted", style: { marginTop: 3 } }, team.motto || "Your motto here", " \xB7 ", (COUNTRIES.find((c) => c.code === team.hq) || COUNTRIES[0]).name))), /* @__PURE__ */ React.createElement("div", { className: "livery-stage" }, /* @__PURE__ */ React.createElement("div", { className: "livery-floor" }), /* @__PURE__ */ React.createElement("div", { className: "car-wrap" }, /* @__PURE__ */ React.createElement(CarSvg, { team: { ...team, code: team.code || "APX" }, height: 170 }))), /* @__PURE__ */ React.createElement("div", { className: "small muted", style: { marginTop: 14, lineHeight: 1.6 } }, "A new entry into the FIA Vantage Championship. Nine established teams are waiting."))), step === 1 && /* @__PURE__ */ React.createElement("div", { className: "grid fade-up", style: { gridTemplateColumns: "minmax(0,1fr) minmax(0,1.25fr)", gap: 22, alignItems: "start" } }, /* @__PURE__ */ React.createElement("div", { className: "card accent-top", style: { padding: 22 } }, /* @__PURE__ */ React.createElement("div", { className: "row between", style: { marginBottom: 14 } }, /* @__PURE__ */ React.createElement("div", { className: "h3" }, "Livery designer"), /* @__PURE__ */ React.createElement("button", { className: "btn btn-sm", onClick: randomise }, "Randomise")), /* @__PURE__ */ React.createElement("div", { className: "stat-label", style: { marginBottom: 8 } }, "Palettes"), /* @__PURE__ */ React.createElement("div", { className: "row wrap gap8", style: { marginBottom: 18 } }, PALETTES.map((p) => /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        key: p.name,
+        className: "swatch",
+        title: p.name,
+        onClick: () => setTeam((t) => ({ ...t, primary: p.primary, secondary: p.secondary, accent: p.accent })),
+        style: { background: "linear-gradient(135deg," + p.primary + " 0%, " + p.primary + " 48%, " + p.accent + " 48%, " + p.accent + " 100%)", width: 40, height: 40 }
+      }
+    ))), /* @__PURE__ */ React.createElement("div", { className: "grid g3", style: { gap: 10, marginBottom: 18 } }, [["primary", "Primary"], ["secondary", "Secondary"], ["accent", "Accent"]].map(([k, label]) => /* @__PURE__ */ React.createElement("div", { key: k, className: "field" }, /* @__PURE__ */ React.createElement("label", null, label), /* @__PURE__ */ React.createElement("div", { className: "row gap8" }, /* @__PURE__ */ React.createElement("span", { className: "swatch" }, /* @__PURE__ */ React.createElement("input", { type: "color", value: team[k], onChange: (e) => set(k, e.target.value) })), /* @__PURE__ */ React.createElement("span", { className: "tiny", style: { color: "#8b93a7" } }, team[k].toUpperCase()))))), /* @__PURE__ */ React.createElement("div", { className: "stat-label", style: { marginBottom: 8 } }, "Pattern"), /* @__PURE__ */ React.createElement("div", { className: "seg", style: { marginBottom: 18 } }, PATTERNS.map((p) => /* @__PURE__ */ React.createElement("button", { key: p.key, className: team.pattern === p.key ? "on" : "", onClick: () => set("pattern", p.key) }, p.name))), /* @__PURE__ */ React.createElement("div", { className: "stat-label", style: { marginBottom: 8 } }, "Logo shape"), /* @__PURE__ */ React.createElement("div", { className: "row wrap gap8", style: { marginBottom: 18 } }, LOGOS.map((l) => /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        key: l.key,
+        onClick: () => set("logo", l.key),
+        title: l.name,
+        style: {
+          background: "none",
+          border: "1px solid " + (team.logo === l.key ? "var(--p)" : "rgba(255,255,255,.12)"),
+          borderRadius: 10,
+          padding: 4,
+          cursor: "pointer",
+          boxShadow: team.logo === l.key ? "0 0 18px -6px var(--p)" : "none"
+        }
+      },
+      /* @__PURE__ */ React.createElement(TeamBadge, { team: { ...team, logo: l.key }, size: 38 })
+    ))), /* @__PURE__ */ React.createElement("div", { className: "stat-label", style: { marginBottom: 8 } }, "Number typeface"), /* @__PURE__ */ React.createElement("div", { className: "seg" }, NUMBER_FONTS.map((f) => /* @__PURE__ */ React.createElement("button", { key: f.key, className: team.numberFont === f.key ? "on" : "", onClick: () => set("numberFont", f.key) }, /* @__PURE__ */ React.createElement("span", { style: { fontFamily: f.stack } }, f.name))))), /* @__PURE__ */ React.createElement("div", { className: "card", style: { padding: 22, position: "sticky", top: 20 } }, /* @__PURE__ */ React.createElement("div", { className: "row between", style: { marginBottom: 12 } }, /* @__PURE__ */ React.createElement("div", { className: "card-title", style: { marginBottom: 0 } }, "Live car preview"), /* @__PURE__ */ React.createElement("span", { className: "pill accent" }, team.code || "APX", " \xB7 ", team.number || "07")), /* @__PURE__ */ React.createElement("div", { className: "livery-stage" }, /* @__PURE__ */ React.createElement("div", { className: "livery-floor" }), /* @__PURE__ */ React.createElement("div", { className: "car-wrap" }, /* @__PURE__ */ React.createElement(CarSvg, { team: { ...team, code: team.code || "APX" }, height: 230 }))), /* @__PURE__ */ React.createElement("div", { className: "row between wrap gap12", style: { marginTop: 16 } }, /* @__PURE__ */ React.createElement("div", { className: "row gap12" }, /* @__PURE__ */ React.createElement(TeamBadge, { team: { ...team, code: team.code || "APX" }, size: 52 }), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "h2", style: { fontSize: 17 } }, team.name || "Your team"), /* @__PURE__ */ React.createElement("div", { className: "small muted" }, team.motto || "Your motto here"))), /* @__PURE__ */ React.createElement("div", { className: "tiny", style: { color: "#6f7a90", textAlign: "right" } }, (PATTERNS.find((p) => p.key === team.pattern) || PATTERNS[0]).name, /* @__PURE__ */ React.createElement("br", null), (LOGOS.find((l) => l.key === team.logo) || LOGOS[0]).name, " logo")))), step === 2 && /* @__PURE__ */ React.createElement("div", { className: "grid g2 fade-up", style: { alignItems: "start", gap: 22 } }, /* @__PURE__ */ React.createElement("div", { className: "card accent-top", style: { padding: 22 } }, /* @__PURE__ */ React.createElement("div", { className: "h3", style: { marginBottom: 14 } }, "Difficulty"), /* @__PURE__ */ React.createElement("div", { className: "col gap12" }, DIFFICULTIES.map((d) => /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        key: d.key,
+        "data-testid": "difficulty-" + d.key,
+        onClick: () => setDifficulty(d.key),
+        style: {
+          textAlign: "left",
+          cursor: "pointer",
+          padding: 16,
+          borderRadius: 10,
+          border: "1px solid " + (difficulty === d.key ? "var(--p)" : "rgba(255,255,255,.1)"),
+          background: difficulty === d.key ? "color-mix(in srgb, var(--p) 12%, transparent)" : "rgba(255,255,255,.025)",
+          color: "inherit",
+          boxShadow: difficulty === d.key ? "0 0 26px -14px var(--p)" : "none",
+          transition: "all .2s"
+        }
+      },
+      /* @__PURE__ */ React.createElement("div", { className: "row between" }, /* @__PURE__ */ React.createElement("span", { className: "h3", style: { color: difficulty === d.key ? "var(--p)" : "#cfd7e6" } }, d.name), /* @__PURE__ */ React.createElement("span", { className: "tiny", style: { color: "#8b93a7" } }, money(d.budget))),
+      /* @__PURE__ */ React.createElement("div", { className: "small muted", style: { marginTop: 6 } }, d.blurb),
+      /* @__PURE__ */ React.createElement("div", { className: "tiny", style: { marginTop: 8, color: "#6f7a90", letterSpacing: ".08em" } }, d.detail)
+    )))), /* @__PURE__ */ React.createElement("div", { className: "card", style: { padding: 22 } }, /* @__PURE__ */ React.createElement("div", { className: "card-title" }, "Final check"), /* @__PURE__ */ React.createElement("div", { className: "row gap12", style: { marginBottom: 14 } }, /* @__PURE__ */ React.createElement(TeamBadge, { team: { ...team, code: team.code || "APX" }, size: 54 }), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "h2", style: { fontSize: 18 } }, team.name || "Your team"), /* @__PURE__ */ React.createElement("div", { className: "small muted" }, (COUNTRIES.find((c) => c.code === team.hq) || COUNTRIES[0]).name, " \xB7 ", team.code || "APX"))), /* @__PURE__ */ React.createElement("div", { className: "divider" }), /* @__PURE__ */ React.createElement("div", { className: "col gap8 small" }, /* @__PURE__ */ React.createElement("div", { className: "row between" }, /* @__PURE__ */ React.createElement("span", { className: "muted" }, "Starting budget"), /* @__PURE__ */ React.createElement("span", { className: "num", style: { color: "var(--p)" } }, money(diff.budget))), /* @__PURE__ */ React.createElement("div", { className: "row between" }, /* @__PURE__ */ React.createElement("span", { className: "muted" }, "Car starting level"), /* @__PURE__ */ React.createElement("span", { className: "num" }, diff.startLevel, " / 10")), /* @__PURE__ */ React.createElement("div", { className: "row between" }, /* @__PURE__ */ React.createElement("span", { className: "muted" }, "Rival strength"), /* @__PURE__ */ React.createElement("span", { className: "num" }, (100 + diff.rivalBoost * 100).toFixed(0), "%")), /* @__PURE__ */ React.createElement("div", { className: "row between" }, /* @__PURE__ */ React.createElement("span", { className: "muted" }, "Championship"), /* @__PURE__ */ React.createElement("span", null, "14 rounds"))), /* @__PURE__ */ React.createElement("div", { className: "divider" }), /* @__PURE__ */ React.createElement("p", { className: "small muted", style: { margin: 0, lineHeight: 1.65 } }, "Next you will pick two drivers. Salaries come straight out of the budget you see here, so leave room to develop the car."), /* @__PURE__ */ React.createElement("div", { className: "livery-stage", style: { marginTop: 16 } }, /* @__PURE__ */ React.createElement("div", { className: "car-wrap" }, /* @__PURE__ */ React.createElement(CarSvg, { team: { ...team, code: team.code || "APX" }, height: 140 }))))), error ? /* @__PURE__ */ React.createElement("div", { className: "err", style: { marginTop: 16 } }, error) : null, /* @__PURE__ */ React.createElement("div", { className: "row between", style: { marginTop: 26 } }, /* @__PURE__ */ React.createElement("button", { className: "btn", onClick: () => {
+      setError("");
+      setStep(Math.max(0, step - 1));
+    }, disabled: step === 0 }, "Back"), /* @__PURE__ */ React.createElement("div", { className: "row gap8" }, /* @__PURE__ */ React.createElement("span", { className: "tiny hide-sm", style: { color: "#5f6a80" } }, "Step ", step + 1, " of 3"), /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary", "data-testid": "wizard-next", onClick: next }, step === 2 ? "Enter the driver market" : "Continue", " ", /* @__PURE__ */ React.createElement(Icon, { name: "arrow", size: 14 })))));
+  };
+  var RADAR_STATS = [
+    { key: "pace", label: "Pace" },
+    { key: "consistency", label: "Consistency" },
+    { key: "overtaking", label: "Overtaking" },
+    { key: "wet", label: "Wet" },
+    { key: "tyres", label: "Tyres" },
+    { key: "experience", label: "Experience" },
+    { key: "potential", label: "Potential" }
+  ];
+  var CompareModal = ({ a, b, accent, onClose }) => {
+    const data = RADAR_STATS.map((s) => ({ stat: s.label, a: a[s.key], b: b[s.key] }));
+    return /* @__PURE__ */ React.createElement("div", { className: "modal-back", onClick: onClose }, /* @__PURE__ */ React.createElement("div", { className: "card pop modal", onClick: (e) => e.stopPropagation(), style: { padding: 22 } }, /* @__PURE__ */ React.createElement("div", { className: "row between", style: { marginBottom: 6 } }, /* @__PURE__ */ React.createElement("div", { className: "h2" }, "Head to head"), /* @__PURE__ */ React.createElement("button", { className: "btn btn-sm", onClick: onClose }, /* @__PURE__ */ React.createElement(Icon, { name: "close", size: 13 }))), /* @__PURE__ */ React.createElement("div", { className: "row between wrap gap12", style: { marginBottom: 8 } }, /* @__PURE__ */ React.createElement("div", { className: "row gap8" }, /* @__PURE__ */ React.createElement("span", { style: { width: 10, height: 10, borderRadius: 3, background: accent } }), /* @__PURE__ */ React.createElement("b", null, a.name), /* @__PURE__ */ React.createElement("span", { className: "tiny muted" }, a.nat, " \xB7 ", a.age)), /* @__PURE__ */ React.createElement("div", { className: "row gap8" }, /* @__PURE__ */ React.createElement("span", { style: { width: 10, height: 10, borderRadius: 3, background: "#A855F7" } }), /* @__PURE__ */ React.createElement("b", null, b.name), /* @__PURE__ */ React.createElement("span", { className: "tiny muted" }, b.nat, " \xB7 ", b.age))), /* @__PURE__ */ React.createElement("div", { style: { width: "100%", height: 300 } }, /* @__PURE__ */ React.createElement(Recharts.ResponsiveContainer, { width: "100%", height: "100%" }, /* @__PURE__ */ React.createElement(Recharts.RadarChart, { data, outerRadius: "70%" }, /* @__PURE__ */ React.createElement(Recharts.PolarGrid, { stroke: "rgba(255,255,255,.13)" }), /* @__PURE__ */ React.createElement(Recharts.PolarAngleAxis, { dataKey: "stat", tick: { fill: "#8b93a7", fontSize: 11 } }), /* @__PURE__ */ React.createElement(Recharts.PolarRadiusAxis, { domain: [0, 100], tick: false, axisLine: false }), /* @__PURE__ */ React.createElement(Recharts.Radar, { dataKey: "a", stroke: accent, fill: accent, fillOpacity: 0.28, strokeWidth: 2 }), /* @__PURE__ */ React.createElement(Recharts.Radar, { dataKey: "b", stroke: "#A855F7", fill: "#A855F7", fillOpacity: 0.22, strokeWidth: 2 })))), /* @__PURE__ */ React.createElement("div", { className: "divider" }), /* @__PURE__ */ React.createElement("table", { className: "table" }, /* @__PURE__ */ React.createElement("thead", null, /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("th", null, "Attribute"), /* @__PURE__ */ React.createElement("th", { style: { textAlign: "right" } }, a.code), /* @__PURE__ */ React.createElement("th", { style: { textAlign: "right" } }, b.code))), /* @__PURE__ */ React.createElement("tbody", null, RADAR_STATS.map((s) => /* @__PURE__ */ React.createElement("tr", { key: s.key }, /* @__PURE__ */ React.createElement("td", { className: "muted" }, s.label), /* @__PURE__ */ React.createElement("td", { className: "num", style: { textAlign: "right", color: a[s.key] >= b[s.key] ? accent : void 0 } }, a[s.key]), /* @__PURE__ */ React.createElement("td", { className: "num", style: { textAlign: "right", color: b[s.key] > a[s.key] ? "#A855F7" : void 0 } }, b[s.key]))), /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("td", { className: "muted" }, "Overall"), /* @__PURE__ */ React.createElement("td", { className: "num", style: { textAlign: "right" } }, driverOverall(a)), /* @__PURE__ */ React.createElement("td", { className: "num", style: { textAlign: "right" } }, driverOverall(b))), /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("td", { className: "muted" }, "Salary"), /* @__PURE__ */ React.createElement("td", { className: "num", style: { textAlign: "right" } }, money(a.salary)), /* @__PURE__ */ React.createElement("td", { className: "num", style: { textAlign: "right" } }, money(b.salary)))))));
+  };
+  var MarketScreen = () => {
+    const { game, finishMarket, notify } = useGame();
+    const g = game;
+    const [selected, setSelected] = React.useState([]);
+    const [compare, setCompare] = React.useState([]);
+    const [sort, setSort] = React.useState("overall");
+    const [filter, setFilter] = React.useState("all");
+    const [query, setQuery] = React.useState("");
+    const chosen = selected.map((id) => g.drivers.find((d) => d.id === id)).filter(Boolean);
+    const totalSalary = round2(chosen.reduce((s, d) => s + d.salary, 0));
+    const over = totalSalary > g.budget;
+    const toggle = (id) => {
+      setSelected((prev) => {
+        if (prev.includes(id)) return prev.filter((x) => x !== id);
+        if (prev.length >= 2) {
+          notify("You can only sign two drivers. Deselect one first.", "bad");
+          return prev;
+        }
+        return [...prev, id];
+      });
+    };
+    const addCompare = (id) => {
+      setCompare((prev) => {
+        if (prev.includes(id)) return prev.filter((x) => x !== id);
+        if (prev.length >= 2) return [prev[1], id];
+        return [...prev, id];
+      });
+    };
+    const list = g.drivers.filter((d) => {
+      if (query && !d.name.toLowerCase().includes(query.toLowerCase()) && !d.nat.toLowerCase().includes(query.toLowerCase())) return false;
+      if (filter === "academy") return d.academy;
+      if (filter === "young") return d.age <= 24;
+      if (filter === "cheap") return d.salary <= 6;
+      if (filter === "elite") return driverOverall(d) >= 84;
+      return true;
+    }).sort((a, b) => {
+      if (sort === "salary") return a.salary - b.salary;
+      if (sort === "age") return a.age - b.age;
+      if (sort === "potential") return b.potential - a.potential;
+      if (sort === "pace") return b.pace - a.pace;
+      return driverOverall(b) - driverOverall(a);
+    });
+    const cmpA = g.drivers.find((d) => d.id === compare[0]);
+    const cmpB = g.drivers.find((d) => d.id === compare[1]);
+    return /* @__PURE__ */ React.createElement("div", { style: { ...varsOf(g.team), position: "relative", zIndex: 1, minHeight: "100vh", padding: "26px clamp(16px,4vw,48px) 130px" } }, /* @__PURE__ */ React.createElement("div", { className: "row between wrap gap12", style: { marginBottom: 20 } }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "tiny", style: { letterSpacing: ".3em", color: "#8b93a7" } }, "Season ", g.season, " \xB7 Pre-season"), /* @__PURE__ */ React.createElement("div", { className: "h1", style: { marginTop: 6 } }, "Driver market"), /* @__PURE__ */ React.createElement("div", { className: "small muted", style: { marginTop: 6 } }, "Twenty drivers are out of contract. Sign exactly two \u2014 their salaries come out of your budget up front.")), /* @__PURE__ */ React.createElement("div", { className: "row wrap gap8" }, /* @__PURE__ */ React.createElement("span", { className: "chip" }, "Budget ", /* @__PURE__ */ React.createElement("b", null, money(g.budget))), /* @__PURE__ */ React.createElement("span", { className: "chip accent" }, "Signed ", /* @__PURE__ */ React.createElement("b", null, selected.length, "/2")))), /* @__PURE__ */ React.createElement("div", { className: "card", style: { padding: 14, marginBottom: 18 } }, /* @__PURE__ */ React.createElement("div", { className: "row between wrap gap12" }, /* @__PURE__ */ React.createElement("div", { className: "row wrap gap8" }, /* @__PURE__ */ React.createElement("input", { className: "input", placeholder: "Search driver or nation\u2026", value: query, onChange: (e) => setQuery(e.target.value), style: { maxWidth: 230 } }), /* @__PURE__ */ React.createElement("div", { className: "seg" }, [["all", "All"], ["elite", "Elite"], ["academy", "Academy"], ["young", "Under 25"], ["cheap", "Budget"]].map(([k, label]) => /* @__PURE__ */ React.createElement("button", { key: k, className: filter === k ? "on" : "", onClick: () => setFilter(k) }, label)))), /* @__PURE__ */ React.createElement("div", { className: "row gap8 wrap" }, /* @__PURE__ */ React.createElement("span", { className: "tiny", style: { color: "#6f7a90" } }, "Sort"), /* @__PURE__ */ React.createElement("div", { className: "seg" }, [["overall", "Overall"], ["pace", "Pace"], ["potential", "Potential"], ["salary", "Salary"], ["age", "Age"]].map(([k, label]) => /* @__PURE__ */ React.createElement("button", { key: k, className: sort === k ? "on" : "", onClick: () => setSort(k) }, label)))))), list.length === 0 ? /* @__PURE__ */ React.createElement("div", { className: "card empty" }, "No drivers match those filters.") : /* @__PURE__ */ React.createElement("div", { className: "driver-grid" }, list.map((d) => {
+      const sel = selected.includes(d.id);
+      return /* @__PURE__ */ React.createElement("div", { key: d.id, "data-testid": "driver-" + d.id, className: "driver-card fade-up" + (sel ? " sel" : "") + (d.academy ? " academy" : ""), onClick: () => toggle(d.id) }, /* @__PURE__ */ React.createElement("div", { className: "row between", style: { alignItems: "flex-start" } }, /* @__PURE__ */ React.createElement("div", { className: "row gap8" }, /* @__PURE__ */ React.createElement("div", { className: "avatar", style: { background: sel ? "var(--p)" : "linear-gradient(135deg,#2a3040,#141821)", color: sel ? "#04060a" : "#c3cbdb" } }, d.code), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: { fontWeight: 600, fontSize: 14 } }, d.name), /* @__PURE__ */ React.createElement("div", { className: "tiny", style: { color: "#6f7a90", marginTop: 2 } }, d.nat, " \xB7 ", d.age, " yrs \xB7 #", d.number))), /* @__PURE__ */ React.createElement("div", { style: { textAlign: "right" } }, /* @__PURE__ */ React.createElement("div", { className: "num", style: { fontSize: 24, lineHeight: 1, color: sel ? "var(--p)" : "#fff" } }, driverOverall(d)), /* @__PURE__ */ React.createElement("div", { className: "tiny", style: { color: "#5f6a80" } }, "OVR"))), /* @__PURE__ */ React.createElement("div", { className: "col gap6", style: { marginTop: 13 } }, /* @__PURE__ */ React.createElement(StatLine, { label: "Pace", value: d.pace }), /* @__PURE__ */ React.createElement(StatLine, { label: "Consistency", value: d.consistency }), /* @__PURE__ */ React.createElement(StatLine, { label: "Potential", value: d.potential })), /* @__PURE__ */ React.createElement("div", { className: "row between", style: { marginTop: 13 } }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "num", style: { fontSize: 14 } }, money(d.salary), /* @__PURE__ */ React.createElement("span", { className: "tiny", style: { color: "#6f7a90" } }, " /yr")), /* @__PURE__ */ React.createElement("div", { className: "tiny", style: { color: "#5f6a80" } }, d.contract, " year deal")), /* @__PURE__ */ React.createElement("div", { className: "row gap6" }, /* @__PURE__ */ React.createElement("button", { className: "btn btn-sm", onClick: (e) => {
+        e.stopPropagation();
+        addCompare(d.id);
+      } }, compare.includes(d.id) ? "In compare" : "Compare"), /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          className: "btn btn-sm " + (sel ? "btn-primary" : ""),
+          style: sel ? void 0 : { borderColor: "rgba(255,255,255,.14)" },
+          onClick: (e) => {
+            e.stopPropagation();
+            toggle(d.id);
+          }
+        },
+        sel ? /* @__PURE__ */ React.createElement(Icon, { name: "check", size: 12 }) : "Sign"
+      ))));
+    })), compare.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "row wrap gap8", style: { marginTop: 16 } }, /* @__PURE__ */ React.createElement("span", { className: "tiny", style: { color: "#6f7a90" } }, "Compare tray"), compare.map((id) => {
+      const d = g.drivers.find((x) => x.id === id);
+      return d ? /* @__PURE__ */ React.createElement("span", { key: id, className: "pill accent" }, d.name, /* @__PURE__ */ React.createElement("button", { onClick: () => addCompare(id), style: { background: "none", border: "none", color: "inherit", cursor: "pointer", padding: 0 } }, /* @__PURE__ */ React.createElement(Icon, { name: "close", size: 10 }))) : null;
+    }), compare.length === 2 && cmpA && cmpB ? /* @__PURE__ */ React.createElement("button", { className: "btn btn-sm", onClick: () => setCompare([compare[0], compare[1]]) }, "View head to head") : null), /* @__PURE__ */ React.createElement("div", { style: {
+      position: "fixed",
+      left: 0,
+      right: 0,
+      bottom: 0,
+      zIndex: 60,
+      padding: "12px clamp(16px,4vw,48px) calc(12px + env(safe-area-inset-bottom))",
+      background: "linear-gradient(180deg, rgba(4,5,10,0) 0%, rgba(4,5,10,.92) 34%, rgba(4,5,10,.98) 100%)",
+      backdropFilter: "blur(10px)"
+    } }, /* @__PURE__ */ React.createElement("div", { className: "card", style: { padding: 13, display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap", borderColor: over ? "rgba(255,90,120,.5)" : void 0 } }, /* @__PURE__ */ React.createElement("div", { className: "row gap8" }, [0, 1].map((i) => {
+      const d = chosen[i];
+      return /* @__PURE__ */ React.createElement("div", { key: i, className: "row gap8", style: {
+        padding: "7px 11px",
+        borderRadius: 8,
+        minWidth: 168,
+        border: "1px dashed " + (d ? "var(--p)" : "rgba(255,255,255,.16)"),
+        background: d ? "color-mix(in srgb, var(--p) 10%, transparent)" : "transparent"
+      } }, d ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "num", style: { fontSize: 13 } }, d.code), /* @__PURE__ */ React.createElement("span", { className: "small" }, d.name), /* @__PURE__ */ React.createElement("button", { className: "btn btn-sm", style: { padding: "2px 6px" }, onClick: () => toggle(d.id) }, /* @__PURE__ */ React.createElement(Icon, { name: "close", size: 10 }))) : /* @__PURE__ */ React.createElement("span", { className: "tiny", style: { color: "#6f7a90" } }, "Seat ", i + 1, " empty"));
+    })), /* @__PURE__ */ React.createElement("div", { className: "topbar-spacer" }), /* @__PURE__ */ React.createElement("div", { style: { textAlign: "right" } }, /* @__PURE__ */ React.createElement("div", { className: "tiny", style: { color: "#6f7a90" } }, "Combined salary"), /* @__PURE__ */ React.createElement("div", { className: "num", style: { fontSize: 17, color: over ? "#ff8b9c" : "#fff" } }, money(totalSalary))), /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        className: "btn btn-primary",
+        "data-testid": "confirm-lineup",
+        disabled: selected.length !== 2 || over,
+        onClick: () => finishMarket(selected)
+      },
+      "Confirm lineup ",
+      /* @__PURE__ */ React.createElement(Icon, { name: "arrow", size: 14 })
+    ))), compare.length === 2 && cmpA && cmpB ? /* @__PURE__ */ React.createElement(CompareModal, { a: cmpA, b: cmpB, accent: g.team.primary, onClose: () => setCompare([]) }) : null);
+  };
+  var useCountdown = (iso) => {
+    const [now, setNow] = React.useState(Date.now());
+    React.useEffect(() => {
+      const t = window.setInterval(() => setNow(Date.now()), 1e3);
+      return () => window.clearInterval(t);
+    }, []);
+    const diff = Math.max(0, new Date(iso).getTime() - now);
+    return {
+      days: Math.floor(diff / 864e5),
+      hours: Math.floor(diff % 864e5 / 36e5),
+      mins: Math.floor(diff % 36e5 / 6e4),
+      secs: Math.floor(diff % 6e4 / 1e3),
+      ready: diff <= 0
+    };
+  };
+  var timeAgo = (ts) => {
+    const s = Math.floor((Date.now() - ts) / 1e3);
+    if (s < 60) return "just now";
+    if (s < 3600) return Math.floor(s / 60) + "m ago";
+    if (s < 86400) return Math.floor(s / 3600) + "h ago";
+    return Math.floor(s / 86400) + "d ago";
+  };
+  var toneColor = (tone) => tone === "good" ? "#5df0b0" : tone === "warn" ? "#ffc857" : tone === "bad" ? "#ff8b9c" : tone === "accent" ? "var(--p)" : "#8b93a7";
+  var NewsFeed = ({ g, limit = 6 }) => /* @__PURE__ */ React.createElement("div", { className: "col gap12" }, g.news.slice(0, limit).map((n) => /* @__PURE__ */ React.createElement("div", { key: n.id, className: "row gap12", style: { alignItems: "flex-start" } }, /* @__PURE__ */ React.createElement("span", { style: { width: 3, alignSelf: "stretch", borderRadius: 2, background: toneColor(n.tone), flex: "none", minHeight: 32 } }), /* @__PURE__ */ React.createElement("div", { style: { minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { className: "row between gap8" }, /* @__PURE__ */ React.createElement("span", { style: { fontSize: 13, fontWeight: 600 } }, n.title), /* @__PURE__ */ React.createElement("span", { className: "tiny", style: { color: "#5f6a80", flex: "none" } }, timeAgo(n.ts))), /* @__PURE__ */ React.createElement("div", { className: "small muted", style: { marginTop: 3, lineHeight: 1.55 } }, n.body)))), g.news.length === 0 ? /* @__PURE__ */ React.createElement("div", { className: "empty small" }, "No news yet.") : null);
+  var DashboardScreen = () => {
+    const { game, setView } = useGame();
+    const g = game;
+    const drivers = playerDrivers(g);
+    const race = g.calendar[Math.min(g.round, g.calendar.length - 1)];
+    const track = circuitById(race.circuitId);
+    const cd = useCountdown(race.date);
+    const tOrder = sortedTeams(g);
+    const pos = tOrder.findIndex((t) => t.id === "player") + 1;
+    const dOrder = sortedDrivers(g);
+    const car = carRating(g.parts);
+    return /* @__PURE__ */ React.createElement("div", { className: "col gap16" }, /* @__PURE__ */ React.createElement("div", { className: "row between wrap gap12" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "tiny", style: { letterSpacing: ".3em", color: "#8b93a7" } }, "Season ", g.season, " \xB7 Round ", Math.min(g.round + 1, g.calendar.length), " of ", g.calendar.length), /* @__PURE__ */ React.createElement("div", { className: "h1", style: { marginTop: 6 } }, g.team.name), /* @__PURE__ */ React.createElement("div", { className: "small muted", style: { marginTop: 5 } }, g.team.motto, " \xB7 ", g.team.hq)), /* @__PURE__ */ React.createElement("div", { className: "row wrap gap8" }, /* @__PURE__ */ React.createElement("span", { className: "chip" }, "Constructors ", /* @__PURE__ */ React.createElement("b", null, "P", pos)), /* @__PURE__ */ React.createElement("span", { className: "chip" }, "Reputation ", /* @__PURE__ */ React.createElement("b", null, Math.round(g.reputation))), /* @__PURE__ */ React.createElement("span", { className: "chip accent" }, "Budget ", /* @__PURE__ */ React.createElement("b", null, money(g.budget))))), /* @__PURE__ */ React.createElement("div", { className: "grid g4" }, /* @__PURE__ */ React.createElement(StatCard, { label: "Budget", value: /* @__PURE__ */ React.createElement(CountUp, { value: g.budget, decimals: 1, prefix: "$", suffix: "M" }), sub: "of " + money(g.startBudget) + " starting", accent: true }), /* @__PURE__ */ React.createElement(StatCard, { label: "Car rating", value: /* @__PURE__ */ React.createElement(CountUp, { value: car, suffix: " / 100" }), sub: "Reliability risk " + dnfRisk(g.parts) + "% per car" }), /* @__PURE__ */ React.createElement(StatCard, { label: "Championship", value: /* @__PURE__ */ React.createElement(React.Fragment, null, "P", pos), sub: tOrder[0].points + " pts for the leader" }), /* @__PURE__ */ React.createElement(StatCard, { label: "Reputation", value: /* @__PURE__ */ React.createElement(CountUp, { value: g.reputation }), sub: g.sponsors.length + " commercial partners" })), /* @__PURE__ */ React.createElement("div", { className: "grid", style: { gridTemplateColumns: "minmax(0,1.35fr) minmax(0,1fr)", gap: 16 } }, /* @__PURE__ */ React.createElement("div", { className: "card accent-top hoverable", style: { padding: 20 } }, /* @__PURE__ */ React.createElement("div", { className: "row between wrap gap8", style: { marginBottom: 10 } }, /* @__PURE__ */ React.createElement("div", { className: "card-title", style: { marginBottom: 0 } }, /* @__PURE__ */ React.createElement("span", { className: "pulse-dot" }), " ", g.seasonComplete ? "Season complete" : "Next race"), /* @__PURE__ */ React.createElement("span", { className: "pill" }, track.country, " \xB7 ", track.kind)), /* @__PURE__ */ React.createElement("div", { className: "row between wrap gap12" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "h2", style: { fontSize: 22 } }, track.name), /* @__PURE__ */ React.createElement("div", { className: "small muted", style: { marginTop: 4 } }, track.laps, " laps \xB7 ", track.length, " km \xB7 ", new Date(race.date).toLocaleDateString(void 0, { month: "short", day: "numeric" }))), !g.seasonComplete && /* @__PURE__ */ React.createElement("div", { className: "row gap12" }, [["Days", cd.days], ["Hrs", cd.hours], ["Min", cd.mins], ["Sec", cd.secs]].map(([label, v]) => /* @__PURE__ */ React.createElement("div", { key: label, style: { textAlign: "center", minWidth: 44 } }, /* @__PURE__ */ React.createElement("div", { className: "cd-num", style: { color: cd.ready ? "var(--p)" : "#fff" } }, String(v).padStart(2, "0")), /* @__PURE__ */ React.createElement("div", { className: "tiny", style: { color: "#6f7a90" } }, label))))), /* @__PURE__ */ React.createElement("div", { className: "divider" }), /* @__PURE__ */ React.createElement("div", { className: "row between wrap gap12" }, /* @__PURE__ */ React.createElement("div", { className: "row gap12 wrap" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "stat-label" }, "Rain chance"), /* @__PURE__ */ React.createElement("div", { className: "num", style: { fontSize: 16 } }, Math.round(track.rain * 100), "%")), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "stat-label" }, "Overtaking"), /* @__PURE__ */ React.createElement("div", { className: "num", style: { fontSize: 16 } }, track.overtaking, "/100")), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "stat-label" }, "Grid"), /* @__PURE__ */ React.createElement("div", { className: "num", style: { fontSize: 16 } }, g.drivers.filter((d) => d.teamId).length, " cars"))), /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary", onClick: () => setView("race") }, g.seasonComplete ? "Review season" : cd.ready ? "Go racing" : "Race weekend", " ", /* @__PURE__ */ React.createElement(Icon, { name: "flag", size: 14 })))), /* @__PURE__ */ React.createElement("div", { className: "card hoverable", style: { padding: 20 } }, /* @__PURE__ */ React.createElement("div", { className: "card-title" }, "Car performance"), /* @__PURE__ */ React.createElement("div", { className: "row gap16" }, /* @__PURE__ */ React.createElement(Ring, { value: car, size: 112, label: "rating" }), /* @__PURE__ */ React.createElement("div", { className: "col gap8", style: { flex: 1, minWidth: 0 } }, PART_DEFS.slice(0, 4).map((p) => /* @__PURE__ */ React.createElement("div", { key: p.key }, /* @__PURE__ */ React.createElement("div", { className: "row between", style: { marginBottom: 3 } }, /* @__PURE__ */ React.createElement("span", { className: "tiny", style: { color: "#8b93a7" } }, p.name), /* @__PURE__ */ React.createElement("span", { className: "num", style: { fontSize: 11.5 } }, g.parts[p.key], "/10")), /* @__PURE__ */ React.createElement(Bar, { value: g.parts[p.key], max: 10, thin: true }))))), /* @__PURE__ */ React.createElement("div", { className: "row gap8", style: { marginTop: 14 } }, /* @__PURE__ */ React.createElement("button", { className: "btn btn-sm btn-block", onClick: () => setView("car") }, "Develop the car")))), /* @__PURE__ */ React.createElement("div", { className: "grid g2" }, /* @__PURE__ */ React.createElement("div", { className: "card", style: { padding: 18 } }, /* @__PURE__ */ React.createElement("div", { className: "card-title" }, "Drivers"), /* @__PURE__ */ React.createElement("div", { className: "col gap12" }, drivers.map((d) => /* @__PURE__ */ React.createElement("div", { key: d.id, className: "row between gap12", style: { alignItems: "flex-start" } }, /* @__PURE__ */ React.createElement("div", { className: "row gap8" }, /* @__PURE__ */ React.createElement("div", { className: "avatar", style: { background: "linear-gradient(135deg, var(--p), color-mix(in srgb, var(--p) 40%, #000))", color: "#04060a" } }, d.code), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: { fontWeight: 600 } }, d.name), /* @__PURE__ */ React.createElement("div", { className: "tiny", style: { color: "#6f7a90", marginTop: 2 } }, d.nat, " \xB7 ", d.age, " yrs \xB7 ", driverOverall(d), " OVR"))), /* @__PURE__ */ React.createElement("div", { style: { minWidth: 110 } }, /* @__PURE__ */ React.createElement("div", { className: "row between", style: { marginBottom: 3 } }, /* @__PURE__ */ React.createElement("span", { className: "tiny", style: { color: "#6f7a90" } }, "Morale"), /* @__PURE__ */ React.createElement("span", { className: "num", style: { fontSize: 11.5 } }, Math.round(d.morale))), /* @__PURE__ */ React.createElement(Bar, { value: d.morale, thin: true, tone: d.morale < 45 ? "#ff8b9c" : d.morale > 75 ? "#5df0b0" : void 0 })))), drivers.length === 0 ? /* @__PURE__ */ React.createElement("div", { className: "empty small" }, "No drivers signed.") : null), /* @__PURE__ */ React.createElement("div", { className: "divider" }), /* @__PURE__ */ React.createElement("div", { className: "row between" }, /* @__PURE__ */ React.createElement("span", { className: "tiny", style: { color: "#6f7a90" } }, "Combined salary"), /* @__PURE__ */ React.createElement("span", { className: "num", style: { fontSize: 13 } }, money(drivers.reduce((s, d) => s + d.salary, 0)), "/season"))), /* @__PURE__ */ React.createElement("div", { className: "card", style: { padding: 18 } }, /* @__PURE__ */ React.createElement("div", { className: "row between", style: { marginBottom: 12 } }, /* @__PURE__ */ React.createElement("div", { className: "card-title", style: { marginBottom: 0 } }, "Championship snapshot"), /* @__PURE__ */ React.createElement("button", { className: "btn btn-sm", onClick: () => setView("standings") }, "All")), /* @__PURE__ */ React.createElement("div", { className: "col gap8" }, dOrder.slice(0, 5).map((row, i) => /* @__PURE__ */ React.createElement("div", { key: row.id, className: "row gap8", style: { padding: "6px 0", borderBottom: "1px solid rgba(255,255,255,.05)" } }, /* @__PURE__ */ React.createElement("span", { className: "num", style: { width: 18, color: i === 0 ? "var(--p)" : "#6f7a90" } }, i + 1), /* @__PURE__ */ React.createElement("span", { className: "small", style: { flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, row.name), /* @__PURE__ */ React.createElement("span", { className: "num", style: { fontSize: 13 } }, row.points)))), /* @__PURE__ */ React.createElement("div", { className: "divider" }), /* @__PURE__ */ React.createElement("div", { className: "row between" }, /* @__PURE__ */ React.createElement("span", { className: "tiny", style: { color: "#6f7a90" } }, "Your best driver"), /* @__PURE__ */ React.createElement("span", { className: "small" }, (() => {
+      const mine = dOrder.filter((r) => r.teamId === "player");
+      const idx = mine.length ? dOrder.findIndex((r) => r.id === mine[0].id) + 1 : 0;
+      return mine.length ? mine[0].name + " \xB7 P" + idx + " \xB7 " + mine[0].points + " pts" : "\u2014";
+    })())))), /* @__PURE__ */ React.createElement("div", { className: "card", style: { padding: 18 } }, /* @__PURE__ */ React.createElement("div", { className: "row between", style: { marginBottom: 12 } }, /* @__PURE__ */ React.createElement("div", { className: "card-title", style: { marginBottom: 0 } }, "Team radio"), /* @__PURE__ */ React.createElement("span", { className: "tiny", style: { color: "#5f6a80" } }, g.news.length, " updates")), /* @__PURE__ */ React.createElement(NewsFeed, { g, limit: 6 })));
+  };
+  var CarScreen = () => {
+    const { game, mutate, notify } = useGame();
+    const g = game;
+    const car = carRating(g.parts);
+    const risk = dnfRisk(g.parts);
+    const buy = (key) => {
+      let msg = "";
+      mutate((d) => {
+        msg = upgradePart(d, key);
+        return null;
+      });
+      notify(msg, msg.indexOf("fitted") >= 0 ? "ok" : "bad");
+    };
+    return /* @__PURE__ */ React.createElement("div", { className: "col gap16" }, /* @__PURE__ */ React.createElement(
+      SectionHead,
+      {
+        title: "Car & R&D",
+        sub: "Every level finds lap time. Reliability decides how often you see the flag.",
+        right: /* @__PURE__ */ React.createElement("span", { className: "chip accent" }, "Budget ", /* @__PURE__ */ React.createElement("b", null, money(g.budget)))
+      }
+    ), /* @__PURE__ */ React.createElement("div", { className: "grid", style: { gridTemplateColumns: "minmax(0,1fr) minmax(0,2fr)", gap: 16 } }, /* @__PURE__ */ React.createElement("div", { className: "card accent-top", style: { padding: 20, textAlign: "center" } }, /* @__PURE__ */ React.createElement("div", { className: "stat-label" }, "Overall car rating"), /* @__PURE__ */ React.createElement("div", { style: { display: "grid", placeItems: "center", marginTop: 14 } }, /* @__PURE__ */ React.createElement(Ring, { value: car, size: 168, label: "of 100" })), /* @__PURE__ */ React.createElement("div", { className: "grid g2", style: { marginTop: 18, gap: 10 } }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "stat-label" }, "DNF risk"), /* @__PURE__ */ React.createElement("div", { className: "num", style: { fontSize: 18, color: risk > 4 ? "#ff8b9c" : "#fff" } }, risk, "%")), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "stat-label" }, "Upgrades"), /* @__PURE__ */ React.createElement("div", { className: "num", style: { fontSize: 18 } }, PART_DEFS.reduce((s, p) => s + (g.parts[p.key] - 1), 0)))), /* @__PURE__ */ React.createElement("div", { className: "small muted", style: { marginTop: 14, lineHeight: 1.6 } }, "Rival cars are rated ", Math.min(...g.rivals.map((r) => r.perf)), "\u2013", Math.max(...g.rivals.map((r) => r.perf)), ". Close that gap to fight at the front.")), /* @__PURE__ */ React.createElement("div", { className: "grid g2", style: { alignContent: "start" } }, PART_DEFS.map((p) => {
+      const level = g.parts[p.key];
+      const maxed = level >= 10;
+      const cost = maxed ? 0 : partCost(level);
+      const afford = g.budget >= cost;
+      return /* @__PURE__ */ React.createElement("div", { key: p.key, className: "card hoverable", style: { padding: 15 } }, /* @__PURE__ */ React.createElement("div", { className: "row between", style: { marginBottom: 6 } }, /* @__PURE__ */ React.createElement("div", { className: "h3", style: { fontSize: 12.5 } }, p.name), /* @__PURE__ */ React.createElement("span", { className: "num", style: { fontSize: 13, color: maxed ? "var(--p)" : void 0 } }, level, "/10")), /* @__PURE__ */ React.createElement("div", { className: "row gap4", style: { marginBottom: 9 } }, Array.from({ length: 10 }).map((_, i) => /* @__PURE__ */ React.createElement("span", { key: i, style: {
+        flex: 1,
+        height: 6,
+        borderRadius: 2,
+        background: i < level ? "var(--p)" : "rgba(255,255,255,.08)",
+        boxShadow: i < level ? "0 0 8px -2px var(--p)" : "none"
+      } }))), /* @__PURE__ */ React.createElement("div", { className: "small muted", style: { minHeight: 32, lineHeight: 1.5 } }, p.blurb), /* @__PURE__ */ React.createElement("div", { className: "row between", style: { marginTop: 10 } }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "tiny", style: { color: "#6f7a90" } }, maxed ? "Fully developed" : "Next level"), /* @__PURE__ */ React.createElement("div", { className: "num", style: { fontSize: 14, color: maxed ? "#5f6a80" : afford ? "#fff" : "#ff8b9c" } }, maxed ? "\u2014" : money(cost))), /* @__PURE__ */ React.createElement("button", { className: "btn btn-sm btn-primary", "data-testid": "upgrade-" + p.key, disabled: maxed || !afford, onClick: () => buy(p.key) }, maxed ? "Max" : "Upgrade")));
+    }))));
+  };
+  var SquadScreen = () => {
+    const { game, mutate, notify } = useGame();
+    const g = game;
+    const mine = playerDrivers(g);
+    const watchlist = g.drivers.filter((d) => d.teamId !== "player" && d.contract <= 1).sort((a, b) => driverOverall(b) - driverOverall(a)).slice(0, 6);
+    const renew = (id) => {
+      let msg = "";
+      mutate((d) => {
+        msg = renewContract(d, id);
+        return null;
+      });
+      notify(msg, msg.indexOf("signed") >= 0 ? "ok" : "bad");
+    };
+    return /* @__PURE__ */ React.createElement("div", { className: "col gap16" }, /* @__PURE__ */ React.createElement(
+      SectionHead,
+      {
+        title: "Squad",
+        sub: "Morale feeds race pace. Contracts decide who is here next season.",
+        right: /* @__PURE__ */ React.createElement("span", { className: "chip" }, "Budget ", /* @__PURE__ */ React.createElement("b", null, money(g.budget)))
+      }
+    ), /* @__PURE__ */ React.createElement("div", { className: "grid g2" }, mine.map((d) => /* @__PURE__ */ React.createElement("div", { key: d.id, className: "card accent-top", style: { padding: 20 } }, /* @__PURE__ */ React.createElement("div", { className: "row between", style: { alignItems: "flex-start", marginBottom: 14 } }, /* @__PURE__ */ React.createElement("div", { className: "row gap12" }, /* @__PURE__ */ React.createElement("div", { className: "avatar", style: { width: 52, height: 52, fontSize: 15, background: "linear-gradient(135deg, var(--p), color-mix(in srgb, var(--p) 35%, #000))", color: "#04060a" } }, d.code), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "h2", style: { fontSize: 18 } }, d.name), /* @__PURE__ */ React.createElement("div", { className: "tiny", style: { color: "#6f7a90", marginTop: 3 } }, d.nat, " \xB7 ", d.age, " yrs \xB7 #", d.number, " \xB7 ", driverOverall(d), " OVR"))), /* @__PURE__ */ React.createElement("div", { style: { textAlign: "right" } }, /* @__PURE__ */ React.createElement("div", { className: "stat-label" }, "Morale"), /* @__PURE__ */ React.createElement("div", { className: "num", style: { fontSize: 20, color: d.morale < 45 ? "#ff8b9c" : d.morale > 75 ? "#5df0b0" : "#fff" } }, Math.round(d.morale)))), /* @__PURE__ */ React.createElement("div", { className: "col gap6" }, /* @__PURE__ */ React.createElement(StatLine, { label: "Pace", value: d.pace }), /* @__PURE__ */ React.createElement(StatLine, { label: "Consistency", value: d.consistency }), /* @__PURE__ */ React.createElement(StatLine, { label: "Overtaking", value: d.overtaking }), /* @__PURE__ */ React.createElement(StatLine, { label: "Wet weather", value: d.wet }), /* @__PURE__ */ React.createElement(StatLine, { label: "Tyre management", value: d.tyres }), /* @__PURE__ */ React.createElement(StatLine, { label: "Experience", value: d.experience }), /* @__PURE__ */ React.createElement(StatLine, { label: "Potential", value: d.potential })), /* @__PURE__ */ React.createElement("div", { className: "divider" }), /* @__PURE__ */ React.createElement("div", { className: "row between wrap gap8" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "tiny", style: { color: "#6f7a90" } }, "Salary \xB7 contract"), /* @__PURE__ */ React.createElement("div", { className: "num", style: { fontSize: 14 } }, money(d.salary), "/yr \xB7 ", d.contract, " ", d.contract === 1 ? "year" : "years")), /* @__PURE__ */ React.createElement("button", { className: "btn btn-sm", onClick: () => renew(d.id) }, "Extend \xB7 ", money(d.salary * 0.55))))), mine.length === 0 ? /* @__PURE__ */ React.createElement("div", { className: "card empty" }, "No drivers signed yet.") : null), /* @__PURE__ */ React.createElement("div", { className: "card", style: { padding: 18 } }, /* @__PURE__ */ React.createElement("div", { className: "card-title" }, "Contract watch \xB7 available next season"), /* @__PURE__ */ React.createElement("table", { className: "table" }, /* @__PURE__ */ React.createElement("thead", null, /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("th", null, "Driver"), /* @__PURE__ */ React.createElement("th", null, "Team"), /* @__PURE__ */ React.createElement("th", null, "Age"), /* @__PURE__ */ React.createElement("th", { style: { textAlign: "right" } }, "Overall"), /* @__PURE__ */ React.createElement("th", { style: { textAlign: "right" } }, "Salary"))), /* @__PURE__ */ React.createElement("tbody", null, watchlist.map((d) => /* @__PURE__ */ React.createElement("tr", { key: d.id }, /* @__PURE__ */ React.createElement("td", null, /* @__PURE__ */ React.createElement(DriverName, { d })), /* @__PURE__ */ React.createElement("td", null, /* @__PURE__ */ React.createElement(TeamTag, { g, teamId: d.teamId || "" })), /* @__PURE__ */ React.createElement("td", { className: "num" }, d.age), /* @__PURE__ */ React.createElement("td", { className: "num", style: { textAlign: "right", color: driverOverall(d) >= 86 ? "var(--p)" : void 0 } }, driverOverall(d)), /* @__PURE__ */ React.createElement("td", { className: "num", style: { textAlign: "right" } }, money(d.salary)))), watchlist.length === 0 ? /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("td", { colSpan: 5, className: "muted small" }, "Every rival is locked into a long deal.")) : null))));
+  };
+  var RaceScreen = () => {
+    const { game, mutate, notify, setView } = useGame();
+    const g = game;
+    const [stage, setStage] = React.useState("setup");
+    const [quali, setQuali] = React.useState(null);
+    const [result, setResult] = React.useState(null);
+    const [busy, setBusy] = React.useState(false);
+    const track = nextCircuit(g);
+    const race = g.calendar[Math.min(g.round, g.calendar.length - 1)];
+    const mine = playerDrivers(g);
+    const car = carRating(g.parts);
+    const setStrat = (id, key, value) => {
+      mutate((d) => {
+        const cur = d.strategy[id] || { compound: "medium", stops: 1 };
+        d.strategy[id] = { ...cur, [key]: value };
+        return null;
+      });
+    };
+    const doQuali = () => {
+      if (mine.length < 2) {
+        notify("You need two drivers before a race weekend.", "bad");
+        return;
+      }
+      setBusy(true);
+      const rows = runQualifying(g);
+      setQuali(rows);
+      setStage("quali");
+      setBusy(false);
+    };
+    const doRace = () => {
+      if (!quali) return;
+      setBusy(true);
+      const res = runRace(g, quali);
+      mutate((d) => {
+        applyRaceResult(d, res);
+        return null;
+      });
+      setResult(res);
+      setStage("race");
+      setBusy(false);
+      const best = res.rows.filter((r) => r.teamId === "player").map((r) => r.pos);
+      if (best.length) notify("Chequered flag. Best finish P" + Math.min(...best) + ".", "ok");
+    };
+    const startNext = () => {
+      let msg = "";
+      mutate((d) => {
+        msg = advanceSeason(d);
+        return null;
+      });
+      notify(msg, "ok");
+      setStage("setup");
+      setQuali(null);
+      setResult(null);
+    };
+    if (g.seasonComplete && stage !== "race") {
+      const dOrder = sortedDrivers(g);
+      const tOrder = sortedTeams(g);
+      const myPos = tOrder.findIndex((t) => t.id === "player") + 1;
+      return /* @__PURE__ */ React.createElement("div", { className: "col gap16" }, /* @__PURE__ */ React.createElement("div", { className: "card accent-top", style: { padding: 26, textAlign: "center" } }, /* @__PURE__ */ React.createElement("div", { className: "tiny", style: { letterSpacing: ".3em", color: "#8b93a7" } }, "Season ", g.season, " complete"), /* @__PURE__ */ React.createElement("div", { className: "h1", style: { marginTop: 10 } }, "The flag falls"), /* @__PURE__ */ React.createElement("div", { className: "row between wrap gap16", style: { marginTop: 22, maxWidth: 640, marginInline: "auto" } }, /* @__PURE__ */ React.createElement("div", { style: { textAlign: "left" } }, /* @__PURE__ */ React.createElement("div", { className: "stat-label" }, "Drivers' champion"), /* @__PURE__ */ React.createElement("div", { className: "h2", style: { fontSize: 16, marginTop: 4 } }, dOrder[0] ? dOrder[0].name : "\u2014"), /* @__PURE__ */ React.createElement("div", { className: "small muted" }, dOrder[0] ? teamNameOf(g, dOrder[0].teamId) : "")), /* @__PURE__ */ React.createElement("div", { style: { textAlign: "left" } }, /* @__PURE__ */ React.createElement("div", { className: "stat-label" }, "Constructors"), /* @__PURE__ */ React.createElement("div", { className: "h2", style: { fontSize: 16, marginTop: 4 } }, tOrder[0] ? tOrder[0].name : "\u2014"), /* @__PURE__ */ React.createElement("div", { className: "small muted" }, tOrder[0] ? tOrder[0].points + " points" : "")), /* @__PURE__ */ React.createElement("div", { style: { textAlign: "left" } }, /* @__PURE__ */ React.createElement("div", { className: "stat-label" }, "Your season"), /* @__PURE__ */ React.createElement("div", { className: "h2", style: { fontSize: 16, marginTop: 4 } }, "P", myPos, " \xB7 ", tOrder[myPos - 1] ? tOrder[myPos - 1].points : 0, " pts"), /* @__PURE__ */ React.createElement("div", { className: "small muted" }, tOrder[myPos - 1] ? tOrder[myPos - 1].wins + " wins" : ""))), /* @__PURE__ */ React.createElement("div", { className: "row gap8", style: { justifyContent: "center", marginTop: 26, flexWrap: "wrap" } }, /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary btn-lg", onClick: startNext }, "Start season ", g.season + 1, " ", /* @__PURE__ */ React.createElement(Icon, { name: "arrow", size: 15 })), /* @__PURE__ */ React.createElement("button", { className: "btn btn-lg", onClick: () => setView("dynasty") }, "Dynasty history")), /* @__PURE__ */ React.createElement("div", { className: "small muted", style: { marginTop: 16, maxWidth: 480, marginInline: "auto", lineHeight: 1.6 } }, "New regulations cost you a development step, salaries are paid for the new season, and every rival improves.")), /* @__PURE__ */ React.createElement("div", { className: "card", style: { padding: 18 } }, /* @__PURE__ */ React.createElement("div", { className: "card-title" }, "Final constructors' standings"), /* @__PURE__ */ React.createElement("table", { className: "table" }, /* @__PURE__ */ React.createElement("thead", null, /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("th", null, "Pos"), /* @__PURE__ */ React.createElement("th", null, "Team"), /* @__PURE__ */ React.createElement("th", { style: { textAlign: "right" } }, "Points"), /* @__PURE__ */ React.createElement("th", { style: { textAlign: "right" } }, "Wins"))), /* @__PURE__ */ React.createElement("tbody", null, tOrder.map((t, i) => /* @__PURE__ */ React.createElement("tr", { key: t.id, className: t.id === "player" ? "me" : "" }, /* @__PURE__ */ React.createElement("td", { className: "num" }, i + 1), /* @__PURE__ */ React.createElement("td", null, /* @__PURE__ */ React.createElement("span", { className: "row gap6" }, /* @__PURE__ */ React.createElement("span", { style: { width: 3, height: 13, background: teamColorOf(g, t.id), borderRadius: 2 } }), t.name)), /* @__PURE__ */ React.createElement("td", { className: "num", style: { textAlign: "right" } }, t.points), /* @__PURE__ */ React.createElement("td", { className: "num", style: { textAlign: "right" } }, t.wins)))))));
+    }
+    if (stage === "race" && result) {
+      const mineRows = result.rows.filter((r) => r.teamId === "player");
+      return /* @__PURE__ */ React.createElement("div", { className: "col gap16" }, /* @__PURE__ */ React.createElement(
+        SectionHead,
+        {
+          title: result.circuitName,
+          sub: "Round " + result.round + " \xB7 " + result.weather + " conditions",
+          right: /* @__PURE__ */ React.createElement("span", { className: "pill accent" }, "Chequered flag")
+        }
+      ), /* @__PURE__ */ React.createElement("div", { className: "grid g3" }, /* @__PURE__ */ React.createElement(StatCard, { label: "Your points", value: /* @__PURE__ */ React.createElement(CountUp, { value: result.playerPoints }), sub: mineRows.map((r) => "P" + r.pos).join(" \xB7 "), accent: true }), /* @__PURE__ */ React.createElement(StatCard, { label: "Prize money", value: /* @__PURE__ */ React.createElement(CountUp, { value: result.prize, decimals: 1, prefix: "$", suffix: "M" }), sub: "column one payment" }), /* @__PURE__ */ React.createElement(StatCard, { label: "Sponsor bonuses", value: /* @__PURE__ */ React.createElement(CountUp, { value: result.sponsorBonus, decimals: 1, prefix: "$", suffix: "M" }), sub: g.sponsors.length + " partners active" })), /* @__PURE__ */ React.createElement("div", { className: "grid", style: { gridTemplateColumns: "minmax(0,1.3fr) minmax(0,1fr)", gap: 16 } }, /* @__PURE__ */ React.createElement("div", { className: "card", style: { padding: 16, overflow: "hidden" } }, /* @__PURE__ */ React.createElement("div", { className: "card-title" }, "Race classification"), /* @__PURE__ */ React.createElement("div", { style: { maxHeight: 460, overflow: "auto" } }, /* @__PURE__ */ React.createElement("table", { className: "table" }, /* @__PURE__ */ React.createElement("thead", null, /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("th", null, "Pos"), /* @__PURE__ */ React.createElement("th", null, "Driver"), /* @__PURE__ */ React.createElement("th", { className: "hide-sm" }, "Team"), /* @__PURE__ */ React.createElement("th", { style: { textAlign: "right" } }, "Gap"), /* @__PURE__ */ React.createElement("th", { style: { textAlign: "right" } }, "Pts"))), /* @__PURE__ */ React.createElement("tbody", null, result.rows.map((r) => /* @__PURE__ */ React.createElement("tr", { key: r.driverId, className: r.teamId === "player" ? "me" : "" }, /* @__PURE__ */ React.createElement("td", { className: "num", style: { width: 34 } }, r.pos), /* @__PURE__ */ React.createElement("td", null, /* @__PURE__ */ React.createElement("div", { className: "row gap6" }, /* @__PURE__ */ React.createElement("span", { style: { fontWeight: r.pos <= 3 ? 600 : 400 } }, r.name), r.driverId === result.fastestLapDriverId ? /* @__PURE__ */ React.createElement("span", { className: "pill accent", style: { padding: "1px 6px", fontSize: 8.5 } }, "FL") : null), /* @__PURE__ */ React.createElement("div", { className: "tiny", style: { color: "#6f7a90", marginTop: 2 } }, r.status)), /* @__PURE__ */ React.createElement("td", { className: "hide-sm" }, /* @__PURE__ */ React.createElement(TeamTag, { g, teamId: r.teamId })), /* @__PURE__ */ React.createElement("td", { className: "num", style: { textAlign: "right", fontSize: 12 } }, r.gap), /* @__PURE__ */ React.createElement("td", { className: "num", style: { textAlign: "right", color: r.points > 0 ? "var(--p)" : "#5f6a80" } }, r.points))))))), /* @__PURE__ */ React.createElement("div", { className: "col gap16" }, /* @__PURE__ */ React.createElement("div", { className: "card", style: { padding: 16 } }, /* @__PURE__ */ React.createElement("div", { className: "card-title" }, "Position chart"), /* @__PURE__ */ React.createElement("div", { style: { width: "100%", height: 230 } }, /* @__PURE__ */ React.createElement(Recharts.ResponsiveContainer, { width: "100%", height: "100%" }, /* @__PURE__ */ React.createElement(Recharts.LineChart, { data: result.lapData, margin: { top: 6, right: 8, bottom: 0, left: -22 } }, /* @__PURE__ */ React.createElement(Recharts.CartesianGrid, { stroke: "rgba(255,255,255,.06)" }), /* @__PURE__ */ React.createElement(Recharts.XAxis, { dataKey: "lap", tick: { fill: "#6f7a90", fontSize: 10 }, stroke: "rgba(255,255,255,.12)" }), /* @__PURE__ */ React.createElement(Recharts.YAxis, { reversed: true, domain: [1, 20], tick: { fill: "#6f7a90", fontSize: 10 }, stroke: "rgba(255,255,255,.12)" }), /* @__PURE__ */ React.createElement(Recharts.Tooltip, { contentStyle: { background: "#0b0e15", border: "1px solid rgba(255,255,255,.14)", borderRadius: 8, fontSize: 12 }, labelStyle: { color: "#8b93a7" } }), result.lapSeries.map((s, i) => /* @__PURE__ */ React.createElement(
+        Recharts.Line,
+        {
+          key: s.key,
+          type: "monotone",
+          dataKey: s.key,
+          name: s.label,
+          dot: false,
+          strokeWidth: 2,
+          stroke: i === 0 ? "#8b93a7" : i === 1 ? g.team.primary : "#A855F7"
+        }
+      ))))), /* @__PURE__ */ React.createElement("div", { className: "row wrap gap12", style: { marginTop: 6 } }, result.lapSeries.map((s, i) => /* @__PURE__ */ React.createElement("span", { key: s.key, className: "row gap6 tiny", style: { color: "#8b93a7" } }, /* @__PURE__ */ React.createElement("span", { style: { width: 10, height: 3, background: i === 0 ? "#8b93a7" : i === 1 ? g.team.primary : "#A855F7" } }), s.label)))), /* @__PURE__ */ React.createElement("div", { className: "card", style: { padding: 16 } }, /* @__PURE__ */ React.createElement("div", { className: "card-title" }, "Race report"), /* @__PURE__ */ React.createElement("div", { className: "col gap8" }, result.highlights.map((h, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "row gap8 small", style: { alignItems: "flex-start" } }, /* @__PURE__ */ React.createElement("span", { style: { color: "var(--p)", marginTop: 2 } }, /* @__PURE__ */ React.createElement(Icon, { name: "check", size: 12 })), /* @__PURE__ */ React.createElement("span", { style: { color: "#c3cbdb", lineHeight: 1.55 } }, h))))))), /* @__PURE__ */ React.createElement("div", { className: "row between wrap gap12" }, /* @__PURE__ */ React.createElement("span", { className: "small muted" }, "Round ", result.round, " of ", g.calendar.length, " complete."), /* @__PURE__ */ React.createElement("div", { className: "row gap8" }, /* @__PURE__ */ React.createElement("button", { className: "btn", onClick: () => setView("standings") }, "Standings"), /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary", "data-testid": "to-dash", onClick: () => setView("dash") }, "Back to dashboard ", /* @__PURE__ */ React.createElement(Icon, { name: "arrow", size: 14 })))));
+    }
+    if (stage === "quali" && quali) {
+      const pole = quali[0];
+      return /* @__PURE__ */ React.createElement("div", { className: "col gap16" }, /* @__PURE__ */ React.createElement(SectionHead, { title: "Qualifying", sub: track.name + " \xB7 " + track.laps + " laps tomorrow", right: /* @__PURE__ */ React.createElement("span", { className: "pill" }, "Grid set") }), /* @__PURE__ */ React.createElement("div", { className: "card", style: { padding: 16 } }, /* @__PURE__ */ React.createElement("table", { className: "table" }, /* @__PURE__ */ React.createElement("thead", null, /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("th", null, "Pos"), /* @__PURE__ */ React.createElement("th", null, "Driver"), /* @__PURE__ */ React.createElement("th", { className: "hide-sm" }, "Team"), /* @__PURE__ */ React.createElement("th", { style: { textAlign: "right" } }, "Time"), /* @__PURE__ */ React.createElement("th", { style: { textAlign: "right" } }, "Gap"))), /* @__PURE__ */ React.createElement("tbody", null, quali.map((q, i) => /* @__PURE__ */ React.createElement("tr", { key: q.driverId, className: q.teamId === "player" ? "me" : "" }, /* @__PURE__ */ React.createElement("td", { className: "num", style: { width: 34 } }, i + 1), /* @__PURE__ */ React.createElement("td", null, /* @__PURE__ */ React.createElement("span", { style: { fontWeight: i < 3 ? 600 : 400 } }, q.name), " ", /* @__PURE__ */ React.createElement("span", { className: "tiny", style: { color: "#6f7a90" } }, q.code)), /* @__PURE__ */ React.createElement("td", { className: "hide-sm" }, /* @__PURE__ */ React.createElement(TeamTag, { g, teamId: q.teamId })), /* @__PURE__ */ React.createElement("td", { className: "num", style: { textAlign: "right", fontSize: 12.5 } }, fmtLap(q.time)), /* @__PURE__ */ React.createElement("td", { className: "num", style: { textAlign: "right", fontSize: 12, color: "#8b93a7" } }, i === 0 ? "\u2014" : "+" + (q.time - pole.time).toFixed(3))))))), /* @__PURE__ */ React.createElement("div", { className: "row between wrap gap12" }, /* @__PURE__ */ React.createElement("span", { className: "small muted" }, "Strategies are locked in. Wet weather would reward your wet-weather rating."), /* @__PURE__ */ React.createElement("div", { className: "row gap8" }, /* @__PURE__ */ React.createElement("button", { className: "btn", onClick: () => {
+        setStage("setup");
+        setQuali(null);
+      } }, "Back to setup"), /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary", "data-testid": "start-race", disabled: busy, onClick: doRace }, "Start the race ", /* @__PURE__ */ React.createElement(Icon, { name: "flag", size: 14 })))));
+    }
+    return /* @__PURE__ */ React.createElement("div", { className: "col gap16" }, /* @__PURE__ */ React.createElement(
+      SectionHead,
+      {
+        title: "Race weekend",
+        sub: "Round " + (g.round + 1) + " of " + g.calendar.length + " \xB7 " + new Date(race.date).toLocaleDateString(void 0, { weekday: "short", month: "short", day: "numeric" }),
+        right: /* @__PURE__ */ React.createElement("span", { className: "chip accent" }, "Car ", car, "/100")
+      }
+    ), /* @__PURE__ */ React.createElement("div", { className: "grid", style: { gridTemplateColumns: "minmax(0,1fr) minmax(0,1.1fr)", gap: 16 } }, /* @__PURE__ */ React.createElement("div", { className: "card accent-top", style: { padding: 20 } }, /* @__PURE__ */ React.createElement("div", { className: "row between", style: { marginBottom: 8 } }, /* @__PURE__ */ React.createElement("span", { className: "pill" }, track.country), /* @__PURE__ */ React.createElement("span", { className: "tiny", style: { color: "#6f7a90" } }, track.kind)), /* @__PURE__ */ React.createElement("div", { className: "h1", style: { fontSize: 26 } }, track.name), /* @__PURE__ */ React.createElement("div", { className: "grid g2", style: { marginTop: 18, gap: 12 } }, [["Laps", track.laps], ["Length", track.length + " km"], ["Rain chance", Math.round(track.rain * 100) + "%"], ["Overtaking", track.overtaking + "/100"]].map(([k, v]) => /* @__PURE__ */ React.createElement("div", { key: k }, /* @__PURE__ */ React.createElement("div", { className: "stat-label" }, k), /* @__PURE__ */ React.createElement("div", { className: "num", style: { fontSize: 17 } }, v)))), /* @__PURE__ */ React.createElement("div", { className: "divider" }), /* @__PURE__ */ React.createElement("div", { className: "small muted", style: { lineHeight: 1.6 } }, "Qualifying first, then the race. Points go to the top ten; the fastest lap takes an extra point if it comes from inside the top ten.")), /* @__PURE__ */ React.createElement("div", { className: "card", style: { padding: 20 } }, /* @__PURE__ */ React.createElement("div", { className: "card-title" }, "Race strategy"), /* @__PURE__ */ React.createElement("div", { className: "col gap16" }, mine.map((d) => {
+      const st = strategyFor(g, d.id);
+      return /* @__PURE__ */ React.createElement("div", { key: d.id }, /* @__PURE__ */ React.createElement("div", { className: "row between", style: { marginBottom: 8 } }, /* @__PURE__ */ React.createElement("div", { className: "row gap8" }, /* @__PURE__ */ React.createElement("span", { className: "num", style: { fontSize: 13, color: "var(--p)" } }, d.code), /* @__PURE__ */ React.createElement("span", { style: { fontWeight: 600 } }, d.name)), /* @__PURE__ */ React.createElement("span", { className: "tiny", style: { color: "#6f7a90" } }, "Tyre mgmt ", d.tyres, " \xB7 Wet ", d.wet)), /* @__PURE__ */ React.createElement("div", { className: "row wrap gap12" }, /* @__PURE__ */ React.createElement("div", { className: "seg" }, [["soft", "Soft"], ["medium", "Medium"], ["hard", "Hard"]].map(([k, label]) => /* @__PURE__ */ React.createElement("button", { key: k, className: st.compound === k ? "on" : "", onClick: () => setStrat(d.id, "compound", k) }, label))), /* @__PURE__ */ React.createElement("div", { className: "seg" }, [[1, "1 stop"], [2, "2 stops"]].map(([k, label]) => /* @__PURE__ */ React.createElement("button", { key: k, className: st.stops === k ? "on" : "", onClick: () => setStrat(d.id, "stops", k) }, label)))));
+    }), mine.length === 0 ? /* @__PURE__ */ React.createElement("div", { className: "empty small" }, "Sign two drivers first.") : null), /* @__PURE__ */ React.createElement("div", { className: "divider" }), /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary btn-block btn-lg", "data-testid": "run-quali", disabled: busy || mine.length < 2, onClick: doQuali }, "Run qualifying ", /* @__PURE__ */ React.createElement(Icon, { name: "speed", size: 15 })))));
+  };
+  var StandingsScreen = () => {
+    const { game } = useGame();
+    const g = game;
+    const [tab, setTab] = React.useState("drivers");
+    const dOrder = sortedDrivers(g);
+    const tOrder = sortedTeams(g);
+    const maxD = Math.max(1, ...dOrder.map((r) => r.points));
+    const maxT = Math.max(1, ...tOrder.map((r) => r.points));
+    return /* @__PURE__ */ React.createElement("div", { className: "col gap16" }, /* @__PURE__ */ React.createElement(
+      SectionHead,
+      {
+        title: "Standings",
+        sub: "Season " + g.season + " \xB7 " + Math.min(g.round, g.calendar.length) + " of " + g.calendar.length + " rounds scored",
+        right: /* @__PURE__ */ React.createElement("div", { className: "seg" }, /* @__PURE__ */ React.createElement("button", { className: tab === "drivers" ? "on" : "", onClick: () => setTab("drivers") }, "Drivers"), /* @__PURE__ */ React.createElement("button", { className: tab === "teams" ? "on" : "", onClick: () => setTab("teams") }, "Constructors"))
+      }
+    ), /* @__PURE__ */ React.createElement("div", { className: "card", style: { padding: 4, overflow: "hidden" } }, /* @__PURE__ */ React.createElement("div", { style: { padding: 16 } }, /* @__PURE__ */ React.createElement(Bar, { value: g.round, max: g.calendar.length, tall: true }))), /* @__PURE__ */ React.createElement("div", { className: "card", style: { padding: 16 } }, tab === "drivers" ? /* @__PURE__ */ React.createElement("table", { className: "table" }, /* @__PURE__ */ React.createElement("thead", null, /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("th", null, "Pos"), /* @__PURE__ */ React.createElement("th", null, "Driver"), /* @__PURE__ */ React.createElement("th", { className: "hide-sm" }, "Team"), /* @__PURE__ */ React.createElement("th", { style: { textAlign: "right" } }, "Wins"), /* @__PURE__ */ React.createElement("th", { style: { textAlign: "right" } }, "Podiums"), /* @__PURE__ */ React.createElement("th", { style: { textAlign: "right" } }, "Points"), /* @__PURE__ */ React.createElement("th", { style: { width: "22%" }, className: "hide-sm" }))), /* @__PURE__ */ React.createElement("tbody", null, dOrder.map((r, i) => /* @__PURE__ */ React.createElement("tr", { key: r.id, className: r.teamId === "player" ? "me" : "" }, /* @__PURE__ */ React.createElement("td", { className: "num", style: { width: 34 } }, i + 1), /* @__PURE__ */ React.createElement("td", null, /* @__PURE__ */ React.createElement("span", { style: { fontWeight: i < 3 ? 600 : 400 } }, r.name)), /* @__PURE__ */ React.createElement("td", { className: "hide-sm" }, r.teamId ? /* @__PURE__ */ React.createElement(TeamTag, { g, teamId: r.teamId }) : /* @__PURE__ */ React.createElement("span", { className: "tiny muted" }, "\u2014")), /* @__PURE__ */ React.createElement("td", { className: "num", style: { textAlign: "right" } }, r.wins), /* @__PURE__ */ React.createElement("td", { className: "num", style: { textAlign: "right" } }, r.podiums), /* @__PURE__ */ React.createElement("td", { className: "num", style: { textAlign: "right", color: "var(--p)" } }, r.points), /* @__PURE__ */ React.createElement("td", { className: "hide-sm" }, /* @__PURE__ */ React.createElement(Bar, { value: r.points, max: maxD, thin: true })))))) : /* @__PURE__ */ React.createElement("table", { className: "table" }, /* @__PURE__ */ React.createElement("thead", null, /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("th", null, "Pos"), /* @__PURE__ */ React.createElement("th", null, "Team"), /* @__PURE__ */ React.createElement("th", { style: { textAlign: "right" } }, "Wins"), /* @__PURE__ */ React.createElement("th", { style: { textAlign: "right" } }, "Podiums"), /* @__PURE__ */ React.createElement("th", { style: { textAlign: "right" } }, "Points"), /* @__PURE__ */ React.createElement("th", { style: { width: "26%" }, className: "hide-sm" }))), /* @__PURE__ */ React.createElement("tbody", null, tOrder.map((r, i) => /* @__PURE__ */ React.createElement("tr", { key: r.id, className: r.id === "player" ? "me" : "" }, /* @__PURE__ */ React.createElement("td", { className: "num", style: { width: 34 } }, i + 1), /* @__PURE__ */ React.createElement("td", null, /* @__PURE__ */ React.createElement("span", { className: "row gap6" }, /* @__PURE__ */ React.createElement("span", { style: { width: 3, height: 13, borderRadius: 2, background: teamColorOf(g, r.id) } }), r.name)), /* @__PURE__ */ React.createElement("td", { className: "num", style: { textAlign: "right" } }, r.wins), /* @__PURE__ */ React.createElement("td", { className: "num", style: { textAlign: "right" } }, r.podiums), /* @__PURE__ */ React.createElement("td", { className: "num", style: { textAlign: "right", color: "var(--p)" } }, r.points), /* @__PURE__ */ React.createElement("td", { className: "hide-sm" }, /* @__PURE__ */ React.createElement(Bar, { value: r.points, max: maxT, thin: true }))))))));
+  };
+  var FinanceScreen = () => {
+    const { game, mutate, notify } = useGame();
+    const g = game;
+    const income = round2(g.ledger.prize + g.ledger.sponsor);
+    const spend = round2(g.ledger.salaries + g.ledger.rnd);
+    const sign = (id) => {
+      let msg = "";
+      mutate((d) => {
+        msg = signSponsor(d, id);
+        return null;
+      });
+      notify(msg, msg.indexOf("partner") >= 0 ? "ok" : "bad");
+    };
+    return /* @__PURE__ */ React.createElement("div", { className: "col gap16" }, /* @__PURE__ */ React.createElement(
+      SectionHead,
+      {
+        title: "Finances",
+        sub: "Prize money, partners and the cost of going faster.",
+        right: /* @__PURE__ */ React.createElement("span", { className: "chip accent" }, "Balance ", /* @__PURE__ */ React.createElement("b", null, money(g.budget)))
+      }
+    ), /* @__PURE__ */ React.createElement("div", { className: "grid g4" }, /* @__PURE__ */ React.createElement(StatCard, { label: "Prize money", value: /* @__PURE__ */ React.createElement(CountUp, { value: g.ledger.prize, decimals: 1, prefix: "$", suffix: "M" }), sub: "race results and column one" }), /* @__PURE__ */ React.createElement(StatCard, { label: "Sponsorship", value: /* @__PURE__ */ React.createElement(CountUp, { value: g.ledger.sponsor, decimals: 1, prefix: "$", suffix: "M" }), sub: "signing fees and bonuses" }), /* @__PURE__ */ React.createElement(StatCard, { label: "Salaries", value: /* @__PURE__ */ React.createElement(CountUp, { value: g.ledger.salaries, decimals: 1, prefix: "$", suffix: "M" }), sub: "driver payments" }), /* @__PURE__ */ React.createElement(StatCard, { label: "R&D spend", value: /* @__PURE__ */ React.createElement(CountUp, { value: g.ledger.rnd, decimals: 1, prefix: "$", suffix: "M" }), sub: "car development" })), /* @__PURE__ */ React.createElement("div", { className: "card", style: { padding: 18 } }, /* @__PURE__ */ React.createElement("div", { className: "card-title" }, "Season cash flow"), /* @__PURE__ */ React.createElement("div", { className: "grid g2", style: { gap: 18 } }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "row between", style: { marginBottom: 6 } }, /* @__PURE__ */ React.createElement("span", { className: "tiny", style: { color: "#8b93a7" } }, "Income"), /* @__PURE__ */ React.createElement("span", { className: "num", style: { color: "#5df0b0" } }, money(income))), /* @__PURE__ */ React.createElement(Bar, { value: income, max: Math.max(income, spend, 1), tone: "linear-gradient(90deg,#2fd39b,#5df0b0)" })), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "row between", style: { marginBottom: 6 } }, /* @__PURE__ */ React.createElement("span", { className: "tiny", style: { color: "#8b93a7" } }, "Outgoings"), /* @__PURE__ */ React.createElement("span", { className: "num", style: { color: "#ff8b9c" } }, money(spend))), /* @__PURE__ */ React.createElement(Bar, { value: spend, max: Math.max(income, spend, 1), tone: "linear-gradient(90deg,#ff5a7a,#ff8b9c)" }))), /* @__PURE__ */ React.createElement("div", { className: "divider" }), /* @__PURE__ */ React.createElement("div", { className: "row between small" }, /* @__PURE__ */ React.createElement("span", { className: "muted" }, "Net movement since the start of the career"), /* @__PURE__ */ React.createElement("span", { className: "num", style: { color: g.budget >= g.startBudget ? "#5df0b0" : "#ff8b9c" } }, money(round2(g.budget - g.startBudget))))), /* @__PURE__ */ React.createElement("div", { className: "card", style: { padding: 18 } }, /* @__PURE__ */ React.createElement("div", { className: "row between", style: { marginBottom: 12 } }, /* @__PURE__ */ React.createElement("div", { className: "card-title", style: { marginBottom: 0 } }, "Commercial partners (", g.sponsors.length, "/3)"), /* @__PURE__ */ React.createElement("span", { className: "tiny", style: { color: "#6f7a90" } }, "Reputation ", Math.round(g.reputation))), /* @__PURE__ */ React.createElement("div", { className: "grid g2", style: { gap: 12 } }, g.sponsorOffers.map((sp) => {
+      const signed = !!g.sponsors.find((s) => s.id === sp.id);
+      const locked = g.reputation < sp.reputation;
+      const full = g.sponsors.length >= 3;
+      return /* @__PURE__ */ React.createElement("div", { key: sp.id, className: "card", style: { padding: 14, opacity: locked ? 0.62 : 1, borderColor: signed ? "color-mix(in srgb, var(--p) 45%, transparent)" : void 0 } }, /* @__PURE__ */ React.createElement("div", { className: "row between", style: { marginBottom: 6 } }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { style: { fontWeight: 600, fontSize: 13.5 } }, sp.name), /* @__PURE__ */ React.createElement("div", { className: "tiny", style: { color: "#6f7a90", marginTop: 2 } }, sp.sector)), signed ? /* @__PURE__ */ React.createElement("span", { className: "pill accent" }, "Active") : locked ? /* @__PURE__ */ React.createElement("span", { className: "pill" }, /* @__PURE__ */ React.createElement(Icon, { name: "close", size: 10 }), " Rep ", sp.reputation) : /* @__PURE__ */ React.createElement("span", { className: "pill good" }, "Open")), /* @__PURE__ */ React.createElement("div", { className: "row between small", style: { marginBottom: 4 } }, /* @__PURE__ */ React.createElement("span", { className: "muted" }, "Per race"), /* @__PURE__ */ React.createElement("span", { className: "num" }, money(sp.perRace))), /* @__PURE__ */ React.createElement("div", { className: "row between small", style: { marginBottom: 4 } }, /* @__PURE__ */ React.createElement("span", { className: "muted" }, "Signing fee"), /* @__PURE__ */ React.createElement("span", { className: "num" }, money(sp.signing))), /* @__PURE__ */ React.createElement("div", { className: "small", style: { color: "#8b93a7", lineHeight: 1.5, marginTop: 6 } }, "Objective: ", sp.objective.toLowerCase()), /* @__PURE__ */ React.createElement("div", { style: { marginTop: 10 } }, /* @__PURE__ */ React.createElement("button", { className: "btn btn-sm btn-block", disabled: signed || locked || full, onClick: () => sign(sp.id) }, signed ? "Signed" : locked ? "Reputation too low" : full ? "Partner slots full" : "Sign partner")));
+    }))));
+  };
+  var DynastyScreen = () => {
+    const { game } = useGame();
+    const g = game;
+    const titles = g.history.filter((h) => h.playerPosition === 1).length;
+    const best = g.history.length ? Math.min(...g.history.map((h) => h.playerPosition)) : 0;
+    const wins = g.history.reduce((s, h) => s + h.playerWins, 0) + (g.teamStandings.find((t) => t.id === "player")?.wins || 0);
+    return /* @__PURE__ */ React.createElement("div", { className: "col gap16" }, /* @__PURE__ */ React.createElement(SectionHead, { title: "Dynasty", sub: "Every season you have finished, and what it bought you." }), /* @__PURE__ */ React.createElement("div", { className: "grid g4" }, /* @__PURE__ */ React.createElement(StatCard, { label: "Seasons completed", value: /* @__PURE__ */ React.createElement(CountUp, { value: g.history.length }), sub: "currently in season " + g.season }), /* @__PURE__ */ React.createElement(StatCard, { label: "Titles", value: /* @__PURE__ */ React.createElement(CountUp, { value: titles }), sub: "constructors' championships", accent: true }), /* @__PURE__ */ React.createElement(StatCard, { label: "Best finish", value: best ? "P" + best : "\u2014", sub: "constructors' table" }), /* @__PURE__ */ React.createElement(StatCard, { label: "Race wins", value: /* @__PURE__ */ React.createElement(CountUp, { value: wins }), sub: "all time" })), /* @__PURE__ */ React.createElement("div", { className: "card", style: { padding: 16 } }, /* @__PURE__ */ React.createElement("div", { className: "card-title" }, "Season by season"), g.history.length === 0 ? /* @__PURE__ */ React.createElement("div", { className: "empty" }, /* @__PURE__ */ React.createElement("div", { className: "h3", style: { marginBottom: 8 } }, "No completed seasons yet"), /* @__PURE__ */ React.createElement("div", { className: "small" }, "Finish the current championship to write the first line of your history.")) : /* @__PURE__ */ React.createElement("table", { className: "table" }, /* @__PURE__ */ React.createElement("thead", null, /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("th", null, "Season"), /* @__PURE__ */ React.createElement("th", null, "Drivers' champion"), /* @__PURE__ */ React.createElement("th", { className: "hide-sm" }, "Constructors' champion"), /* @__PURE__ */ React.createElement("th", { style: { textAlign: "right" } }, "Your position"), /* @__PURE__ */ React.createElement("th", { style: { textAlign: "right" } }, "Points"), /* @__PURE__ */ React.createElement("th", { style: { textAlign: "right" } }, "Wins"))), /* @__PURE__ */ React.createElement("tbody", null, [...g.history].reverse().map((h) => /* @__PURE__ */ React.createElement("tr", { key: h.season }, /* @__PURE__ */ React.createElement("td", { className: "num" }, h.season), /* @__PURE__ */ React.createElement("td", null, h.driverChampion), /* @__PURE__ */ React.createElement("td", { className: "hide-sm muted" }, h.teamChampion), /* @__PURE__ */ React.createElement("td", { className: "num", style: { textAlign: "right", color: h.playerPosition === 1 ? "var(--p)" : void 0 } }, "P", h.playerPosition), /* @__PURE__ */ React.createElement("td", { className: "num", style: { textAlign: "right" } }, h.playerPoints), /* @__PURE__ */ React.createElement("td", { className: "num", style: { textAlign: "right" } }, h.playerWins)))))), /* @__PURE__ */ React.createElement("div", { className: "card", style: { padding: 18 } }, /* @__PURE__ */ React.createElement("div", { className: "card-title" }, "Team record"), /* @__PURE__ */ React.createElement("div", { className: "grid g3", style: { gap: 14 } }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "stat-label" }, "Team"), /* @__PURE__ */ React.createElement("div", { className: "h3", style: { marginTop: 4 } }, g.team.name)), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "stat-label" }, "Motto"), /* @__PURE__ */ React.createElement("div", { className: "small", style: { marginTop: 4 } }, g.team.motto)), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "stat-label" }, "Founded"), /* @__PURE__ */ React.createElement("div", { className: "small", style: { marginTop: 4 } }, new Date(g.createdAt).toLocaleDateString())))));
+  };
+  var SettingsScreen = () => {
+    const { game, saveNow, continueCareer, resetAll, savedAt, notify } = useGame();
+    const g = game;
+    const [confirming, setConfirming] = React.useState(false);
+    return /* @__PURE__ */ React.createElement("div", { className: "col gap16" }, /* @__PURE__ */ React.createElement(SectionHead, { title: "Settings", sub: "Your career lives in this browser. Nothing leaves this device." }), /* @__PURE__ */ React.createElement("div", { className: "grid g2" }, /* @__PURE__ */ React.createElement("div", { className: "card", style: { padding: 20 } }, /* @__PURE__ */ React.createElement("div", { className: "card-title" }, "Save & load"), /* @__PURE__ */ React.createElement("div", { className: "col gap12" }, /* @__PURE__ */ React.createElement("div", { className: "row between small" }, /* @__PURE__ */ React.createElement("span", { className: "muted" }, "Last automatic save"), /* @__PURE__ */ React.createElement("span", null, savedAt ? new Date(savedAt).toLocaleTimeString() : "\u2014")), /* @__PURE__ */ React.createElement("div", { className: "row between small" }, /* @__PURE__ */ React.createElement("span", { className: "muted" }, "Difficulty"), /* @__PURE__ */ React.createElement("span", null, (DIFFICULTIES.find((d) => d.key === g.difficulty) || DIFFICULTIES[1]).name)), /* @__PURE__ */ React.createElement("div", { className: "row between small" }, /* @__PURE__ */ React.createElement("span", { className: "muted" }, "Season"), /* @__PURE__ */ React.createElement("span", null, g.season)), /* @__PURE__ */ React.createElement("div", { className: "row between small" }, /* @__PURE__ */ React.createElement("span", { className: "muted" }, "Rounds raced"), /* @__PURE__ */ React.createElement("span", null, g.results.length))), /* @__PURE__ */ React.createElement("div", { className: "divider" }), /* @__PURE__ */ React.createElement("div", { className: "row wrap gap8" }, /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary btn-sm", onClick: () => {
+      saveNow();
+      notify("Career saved in this browser.", "ok");
+    } }, "Save now"), /* @__PURE__ */ React.createElement("button", { className: "btn btn-sm", onClick: continueCareer }, "Reload last save"), /* @__PURE__ */ React.createElement("button", { className: "btn btn-danger btn-sm", onClick: () => setConfirming(true) }, "Reset career")), /* @__PURE__ */ React.createElement("p", { className: "small muted", style: { marginTop: 14, marginBottom: 0, lineHeight: 1.6 } }, "The game saves itself after every action \u2014 signing a driver, upgrading a part, finishing a race. Closing the tab will not lose progress.")), /* @__PURE__ */ React.createElement("div", { className: "card", style: { padding: 20 } }, /* @__PURE__ */ React.createElement("div", { className: "card-title" }, "About this world"), /* @__PURE__ */ React.createElement("p", { className: "small muted", style: { marginTop: 0, lineHeight: 1.7 } }, "APEX DYNASTY is set in the fictional FIA Vantage Championship. Every team, driver, circuit, sponsor and result in this game is invented for play. No real championship, team or driver is represented."), /* @__PURE__ */ React.createElement("div", { className: "divider" }), /* @__PURE__ */ React.createElement("div", { className: "row gap8 wrap" }, /* @__PURE__ */ React.createElement("span", { className: "pill" }, g.drivers.length, " drivers"), /* @__PURE__ */ React.createElement("span", { className: "pill" }, g.rivals.length + 1, " teams"), /* @__PURE__ */ React.createElement("span", { className: "pill" }, g.calendar.length, " rounds"), /* @__PURE__ */ React.createElement("span", { className: "pill" }, PART_DEFS.length, " car parts")))), confirming && /* @__PURE__ */ React.createElement(
+      Confirm,
+      {
+        text: "This wipes the career saved in this browser and returns to the start screen. It cannot be undone.",
+        onYes: () => {
+          setConfirming(false);
+          resetAll();
+        },
+        onNo: () => setConfirming(false)
+      }
+    ));
+  };
+  var ApexDynastyGame = (props) => {
+    const [phase, setPhase] = React.useState("start");
+    const [game, setGame] = React.useState(null);
+    const [view, setView] = React.useState("dash");
+    const [navOpen, setNavOpen] = React.useState(false);
+    const [toast, setToast] = React.useState(null);
+    const [hasSave, setHasSave] = React.useState(false);
+    const [saveTs, setSaveTs] = React.useState(null);
+    const [savedAt, setSavedAt] = React.useState(null);
+    const [raceResult, setRaceResult] = React.useState(null);
+    const lastShownRace = React.useRef("none");
+    React.useEffect(() => {
+      if (!game) return;
+      const last = game.lastRace;
+      if (!last) return;
+      const key = last.season + "-" + last.round;
+      if (lastShownRace.current !== key) {
+        lastShownRace.current = key;
+        setRaceResult(last);
+      }
+    }, [game]);
+    React.useEffect(() => {
+      try {
+        const raw = window.localStorage.getItem(SAVE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.game && parsed.game.team) {
+            setHasSave(true);
+            setSaveTs(parsed.ts);
+          }
+        }
+      } catch (e) {
+      }
+    }, []);
+    React.useEffect(() => {
+      if (!game || phase === "start") return;
+      try {
+        const payload = { v: SAVE_VERSION, ts: Date.now(), phase, game };
+        window.localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+        setHasSave(true);
+        setSaveTs(Date.now());
+        setSavedAt(Date.now());
+      } catch (e) {
+      }
+    }, [game, phase]);
+    const notify = React.useCallback((text, tone) => {
+      setToast({ id: Date.now() + Math.random(), text, tone: tone || "ok" });
+    }, []);
+    React.useEffect(() => {
+      if (!toast) return;
+      const t = window.setTimeout(() => setToast(null), 3800);
+      return () => window.clearTimeout(t);
+    }, [toast]);
+    const mutate = React.useCallback(
+      (fn) => {
+        if (!game) return;
+        const draft = JSON.parse(JSON.stringify(game));
+        fn(draft);
+        setGame(draft);
+      },
+      [game]
+    );
+    const startCareer = React.useCallback((team, difficulty) => {
+      lastShownRace.current = "none";
+      setRaceResult(null);
+      setGame(createNewGame(team, difficulty));
+      setPhase("market");
+      setView("dash");
+      setNavOpen(false);
+    }, []);
+    const finishMarket = React.useCallback(
+      (ids) => {
+        if (!game) return;
+        const draft = JSON.parse(JSON.stringify(game));
+        const err = signLineup(draft, ids);
+        if (err) {
+          notify(err, "bad");
+          return;
+        }
+        setGame(draft);
+        setPhase("career");
+        setView("dash");
+        notify("Lineup confirmed. Welcome to the grid.", "ok");
+      },
+      [game, notify]
+    );
+    const newCareer = React.useCallback(() => {
+      lastShownRace.current = "none";
+      setRaceResult(null);
+      setGame(null);
+      setPhase("wizard");
+      setNavOpen(false);
+    }, []);
+    const continueCareer = React.useCallback(() => {
+      try {
+        const raw = window.localStorage.getItem(SAVE_KEY);
+        if (!raw) {
+          notify("No saved career in this browser yet.", "bad");
+          return;
+        }
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.game || !parsed.game.team) {
+          notify("That save could not be read.", "bad");
+          return;
+        }
+        lastShownRace.current = parsed.game.lastRace ? parsed.game.lastRace.season + "-" + parsed.game.lastRace.round : "none";
+        setRaceResult(null);
+        setGame(parsed.game);
+        setPhase(parsed.phase === "start" ? "start" : parsed.phase);
+        setView("dash");
+        setNavOpen(false);
+        notify("Career loaded.", "ok");
+      } catch (e) {
+        notify("That save could not be read.", "bad");
+      }
+    }, [notify]);
+    const saveNow = React.useCallback(() => {
+      if (!game) return;
+      try {
+        const payload = { v: SAVE_VERSION, ts: Date.now(), phase, game };
+        window.localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+        setHasSave(true);
+        setSaveTs(Date.now());
+        setSavedAt(Date.now());
+      } catch (e) {
+        notify("This browser would not store the save.", "bad");
+      }
+    }, [game, phase, notify]);
+    const resetAll = React.useCallback(() => {
+      try {
+        window.localStorage.removeItem(SAVE_KEY);
+      } catch (e) {
+      }
+      lastShownRace.current = "none";
+      setRaceResult(null);
+      setGame(null);
+      setPhase("start");
+      setHasSave(false);
+      setSaveTs(null);
+      setSavedAt(null);
+      setNavOpen(false);
+      notify("Career reset. The grid is waiting.", "ok");
+    }, [notify]);
+    const api = {
+      phase,
+      game,
+      view,
+      setView: (v) => {
+        setView(v);
+        setNavOpen(false);
+      },
+      mutate,
+      notify,
+      startCareer,
+      finishMarket,
+      resetAll,
+      saveNow,
+      continueCareer,
+      newCareer,
+      hasSave,
+      saveTs,
+      savedAt
+    };
+    const shellTeam = game ? game.team : {
+      name: "APEX DYNASTY",
+      code: "APX",
+      hq: "GBR",
+      motto: "",
+      primary: "#00E5C8",
+      secondary: "#07161A",
+      accent: "#E9FFFB",
+      pattern: "gradient",
+      logo: "shield",
+      numberFont: "orbitron",
+      number: "01"
+    };
+    const renderView = () => {
+      if (!game) return null;
+      switch (view) {
+        case "car":
+          return /* @__PURE__ */ React.createElement(CarScreen, null);
+        case "squad":
+          return /* @__PURE__ */ React.createElement(SquadScreen, null);
+        case "race":
+          return /* @__PURE__ */ React.createElement(RaceScreen, { key: "r" + game.season + "-" + game.round });
+        case "standings":
+          return /* @__PURE__ */ React.createElement(StandingsScreen, null);
+        case "finance":
+          return /* @__PURE__ */ React.createElement(FinanceScreen, null);
+        case "dynasty":
+          return /* @__PURE__ */ React.createElement(DynastyScreen, null);
+        case "settings":
+          return /* @__PURE__ */ React.createElement(SettingsScreen, null);
+        default:
+          return /* @__PURE__ */ React.createElement(DashboardScreen, null);
+      }
+    };
+    return /* @__PURE__ */ React.createElement(Ctx.Provider, { value: api }, /* @__PURE__ */ React.createElement("div", { className: "apex", style: varsOf(shellTeam) }, /* @__PURE__ */ React.createElement("style", null, CSS), /* @__PURE__ */ React.createElement("div", { className: "apex-bg" }), phase === "start" && /* @__PURE__ */ React.createElement(StartScreen, null), phase === "wizard" && /* @__PURE__ */ React.createElement(WizardScreen, null), phase === "market" && game && /* @__PURE__ */ React.createElement(MarketScreen, null), phase === "career" && game && /* @__PURE__ */ React.createElement("div", { className: "shell" }, /* @__PURE__ */ React.createElement("aside", { className: "sidebar" + (navOpen ? " open" : "") }, /* @__PURE__ */ React.createElement("div", { className: "brand" }, /* @__PURE__ */ React.createElement(LogoMark, { size: 26 }), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { className: "brand-text" }, "APEX", /* @__PURE__ */ React.createElement("br", null), "DYNASTY"), /* @__PURE__ */ React.createElement("div", { className: "brand-sub" }, "Vantage Ch."))), /* @__PURE__ */ React.createElement("div", { className: "card", style: { padding: 11, borderRadius: 10 } }, /* @__PURE__ */ React.createElement("div", { className: "row gap8" }, /* @__PURE__ */ React.createElement(TeamBadge, { team: game.team, size: 34 }), /* @__PURE__ */ React.createElement("div", { style: { minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { style: { fontFamily: "Rajdhani, sans-serif", fontWeight: 700, fontSize: 13, letterSpacing: ".06em", textTransform: "uppercase", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, game.team.name), /* @__PURE__ */ React.createElement("div", { className: "tiny", style: { color: "#6f7a90", marginTop: 2 } }, "Season ", game.season, " \xB7 R", Math.min(game.round + 1, game.calendar.length))))), /* @__PURE__ */ React.createElement("nav", { className: "navlist" }, NAV.map((item) => /* @__PURE__ */ React.createElement("button", { key: item.key, "data-testid": "nav-" + item.key, className: "nav-item" + (view === item.key ? " on" : ""), onClick: () => api.setView(item.key) }, /* @__PURE__ */ React.createElement(Icon, { name: item.icon, size: 15 }), item.label, /* @__PURE__ */ React.createElement("span", { className: "nav-dot" })))), /* @__PURE__ */ React.createElement("div", { className: "side-foot" }, /* @__PURE__ */ React.createElement("div", { className: "card", style: { padding: 11, borderRadius: 9 } }, /* @__PURE__ */ React.createElement("div", { className: "stat-label" }, "Budget"), /* @__PURE__ */ React.createElement("div", { className: "num", style: { fontSize: 17, color: "var(--p)" } }, money(game.budget)), /* @__PURE__ */ React.createElement("div", { className: "tiny", style: { color: "#5f6a80", marginTop: 4 } }, savedAt ? "saved " + timeAgo(savedAt) : "not saved yet")), /* @__PURE__ */ React.createElement("button", { className: "btn btn-sm btn-block", onClick: () => {
+      saveNow();
+      setPhase("start");
+      setNavOpen(false);
+    } }, "Save & exit"), /* @__PURE__ */ React.createElement("div", { className: "side-note" }, "Fictional teams, drivers and circuits. Progress saves in this browser."))), navOpen && /* @__PURE__ */ React.createElement("div", { onClick: () => setNavOpen(false), style: { position: "fixed", inset: 0, zIndex: 35, background: "rgba(0,0,0,.55)" } }), /* @__PURE__ */ React.createElement("div", { className: "main" }, /* @__PURE__ */ React.createElement("header", { className: "topbar" }, /* @__PURE__ */ React.createElement("button", { className: "btn btn-sm hamburger", onClick: () => setNavOpen(true), "aria-label": "Menu" }, /* @__PURE__ */ React.createElement(Icon, { name: "menu", size: 15 })), /* @__PURE__ */ React.createElement(TeamBadge, { team: game.team, size: 32 }), /* @__PURE__ */ React.createElement("div", { style: { minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { className: "topbar-name", style: { whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" } }, game.team.name), /* @__PURE__ */ React.createElement("div", { className: "topbar-sub" }, game.seasonComplete ? "Season complete" : "Round " + (game.round + 1) + " \xB7 " + nextCircuit(game).name)), /* @__PURE__ */ React.createElement("div", { className: "topbar-spacer" }), /* @__PURE__ */ React.createElement("div", { className: "row gap8 hide-sm" }, game.lastRace && /* @__PURE__ */ React.createElement("button", { className: "btn btn-sm", "data-testid": "open-results", onClick: () => setRaceResult(game.lastRace) }, /* @__PURE__ */ React.createElement(Icon, { name: "flag", size: 13 }), " Last race"), /* @__PURE__ */ React.createElement("span", { className: "chip" }, /* @__PURE__ */ React.createElement(Icon, { name: "coin", size: 12 }), " ", /* @__PURE__ */ React.createElement("b", null, money(game.budget))), /* @__PURE__ */ React.createElement("span", { className: "chip" }, /* @__PURE__ */ React.createElement(Icon, { name: "trophy", size: 12 }), " ", /* @__PURE__ */ React.createElement("b", null, "P", sortedTeams(game).findIndex((t) => t.id === "player") + 1)), /* @__PURE__ */ React.createElement("span", { className: "chip accent" }, /* @__PURE__ */ React.createElement("span", { className: "pulse-dot" }), " Auto-save")), /* @__PURE__ */ React.createElement("button", { className: "btn btn-sm", onClick: () => api.setView("settings"), "aria-label": "Settings" }, /* @__PURE__ */ React.createElement(Icon, { name: "cog", size: 15 }))), /* @__PURE__ */ React.createElement("div", { className: "view", key: view }, renderView()))), raceResult && game && /* @__PURE__ */ React.createElement("div", { className: "modal-back", "data-testid": "results-panel", onClick: () => setRaceResult(null) }, /* @__PURE__ */ React.createElement("div", { className: "modal card", onClick: (e) => e.stopPropagation(), style: { padding: 22 } }, /* @__PURE__ */ React.createElement("div", { className: "row between wrap gap12" }, /* @__PURE__ */ React.createElement("div", { style: { minWidth: 0 } }, /* @__PURE__ */ React.createElement("div", { className: "tiny", style: { color: "#6f7a90" } }, "Season ", raceResult.season, " \xB7 Round ", raceResult.round, " \xB7 ", raceResult.weather), /* @__PURE__ */ React.createElement("div", { className: "h1", style: { marginTop: 6 } }, raceResult.circuitName), /* @__PURE__ */ React.createElement("div", { className: "small muted", style: { marginTop: 6 } }, raceResult.playerPoints > 0 ? "Points on the board." : "No points this time.", " Prize money ", money(raceResult.prize), ".")), /* @__PURE__ */ React.createElement("button", { className: "btn btn-primary", "data-testid": "results-continue", onClick: () => setRaceResult(null) }, /* @__PURE__ */ React.createElement(Icon, { name: "check", size: 14 }), " Continue")), /* @__PURE__ */ React.createElement("div", { className: "grid g3", style: { marginTop: 16 } }, /* @__PURE__ */ React.createElement("div", { className: "card", style: { padding: 13 } }, /* @__PURE__ */ React.createElement("div", { className: "stat-label" }, "Points"), /* @__PURE__ */ React.createElement("div", { className: "num", style: { fontSize: 22, color: raceResult.playerPoints > 0 ? "var(--p)" : "#e7ecf5" } }, raceResult.playerPoints)), /* @__PURE__ */ React.createElement("div", { className: "card", style: { padding: 13 } }, /* @__PURE__ */ React.createElement("div", { className: "stat-label" }, "Prize money"), /* @__PURE__ */ React.createElement("div", { className: "num", style: { fontSize: 22 } }, money(raceResult.prize))), /* @__PURE__ */ React.createElement("div", { className: "card", style: { padding: 13 } }, /* @__PURE__ */ React.createElement("div", { className: "stat-label" }, "Sponsor bonus"), /* @__PURE__ */ React.createElement("div", { className: "num", style: { fontSize: 22 } }, money(raceResult.sponsorBonus)))), /* @__PURE__ */ React.createElement("div", { className: "card", style: { marginTop: 14, padding: 0, overflow: "hidden" } }, /* @__PURE__ */ React.createElement("table", { className: "table" }, /* @__PURE__ */ React.createElement("thead", null, /* @__PURE__ */ React.createElement("tr", null, /* @__PURE__ */ React.createElement("th", null, "Pos"), /* @__PURE__ */ React.createElement("th", null, "Driver"), /* @__PURE__ */ React.createElement("th", { className: "hide-sm" }, "Team"), /* @__PURE__ */ React.createElement("th", null, "Gap"), /* @__PURE__ */ React.createElement("th", null, "Pts"))), /* @__PURE__ */ React.createElement("tbody", null, raceResult.rows.map((row) => /* @__PURE__ */ React.createElement("tr", { key: row.driverId, className: row.teamId === "player" ? "me" : "" }, /* @__PURE__ */ React.createElement("td", { className: "num" }, row.pos), /* @__PURE__ */ React.createElement("td", null, /* @__PURE__ */ React.createElement("div", { className: "row gap8" }, /* @__PURE__ */ React.createElement("span", { style: { width: 3, height: 15, borderRadius: 2, background: teamColorOf(game, row.teamId), display: "inline-block" } }), /* @__PURE__ */ React.createElement("span", { style: { fontWeight: 600 } }, row.name), row.driverId === raceResult.fastestLapDriverId && /* @__PURE__ */ React.createElement("span", { className: "pill accent" }, "FL"))), /* @__PURE__ */ React.createElement("td", { className: "hide-sm muted" }, teamNameOf(game, row.teamId)), /* @__PURE__ */ React.createElement("td", { className: "num muted" }, row.gap), /* @__PURE__ */ React.createElement("td", { className: "num", style: { color: row.points > 0 ? "var(--p)" : "#6f7a90" } }, row.points > 0 ? row.points : "\u2014")))))), raceResult.highlights.length > 0 && /* @__PURE__ */ React.createElement("div", { className: "card", style: { marginTop: 14 } }, /* @__PURE__ */ React.createElement("div", { className: "card-title" }, /* @__PURE__ */ React.createElement(Icon, { name: "flag", size: 13 }), " Race report"), /* @__PURE__ */ React.createElement("div", { className: "col gap8" }, raceResult.highlights.map((h, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "row gap8 small" }, /* @__PURE__ */ React.createElement("span", { className: "pulse-dot" }), /* @__PURE__ */ React.createElement("span", { className: "muted" }, h))))), /* @__PURE__ */ React.createElement("button", { className: "btn btn-block btn-primary", style: { marginTop: 16 }, onClick: () => setRaceResult(null) }, "Back to the garage"))), toast && /* @__PURE__ */ React.createElement("div", { className: "toast" + (toast.tone === "bad" ? " bad" : ""), key: toast.id }, /* @__PURE__ */ React.createElement("div", { className: "row gap8" }, /* @__PURE__ */ React.createElement(Icon, { name: toast.tone === "bad" ? "close" : "check", size: 14 }), /* @__PURE__ */ React.createElement("span", null, toast.text)))));
+  };
+  var ApexDynasty_default = ApexDynastyGame;
+  return __toCommonJS(ApexDynasty_exports);
+})();
+
+  </script>
+  <script>
+    (function boot() {
+      var rootEl = document.getElementById('root');
+      function fail(msg) {
+        rootEl.innerHTML = '<div id="boot" style="color:#ff8b9c">' + msg + '</div>';
+        console.error(msg, { ApexModule: window.ApexModule, React: typeof React, ReactDOM: typeof ReactDOM, Recharts: typeof window.Recharts });
+      }
+      if (typeof React === 'undefined' || typeof ReactDOM === 'undefined') {
+        return fail('React failed to load from CDN.');
+      }
+      var mod = window.ApexModule;
+      var Game = mod && (mod.default || mod.ApexDynastyGame || mod);
+      if (typeof Game !== 'function') {
+        return fail('Game module did not export ApexDynastyGame.');
+      }
+      try {
+        var root = ReactDOM.createRoot(rootEl);
+        root.render(React.createElement(Game, null));
+      } catch (e) {
+        fail('Render error: ' + (e && e.message ? e.message : e));
+        console.error(e);
+      }
+    })();
+  </script>
+</body>
+</html>
